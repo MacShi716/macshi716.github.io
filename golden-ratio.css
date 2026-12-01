@@ -13,9 +13,10 @@
   --gr-ratio: 1.618 / 1;
   --gr-ratio-portrait: 1 / 1.618;
 
-  --gr-fs-3xs: 0.236rem;
-  --gr-fs-2xs: 0.382rem;
-  --gr-fs-xs: 0.618rem;
+  /* Floor at 11px. The phi steps below this are too small for functional type. */
+  --gr-fs-3xs: 11px;
+  --gr-fs-2xs: 11px;
+  --gr-fs-xs: 11px;
   --gr-fs-sm: 0.786rem;
   --gr-fs-base: 1rem;
   --gr-fs-md: 1.272rem;

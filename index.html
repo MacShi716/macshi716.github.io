@@ -7,12 +7,15 @@
 <link rel="stylesheet" href="golden-ratio.css">
 <style>
 :root {
-  --bg: #f3efe6;
-  --card: #fffdf8;
-  --ink: #2b2b2b;
-  --muted: #6b655a;
-  --line: rgba(60, 40, 10, .12);
-  --accent: #8a5310;
+  color-scheme: light;
+  --bg: #f4f4f5;
+  --card: #ffffff;
+  --ink: #18181b;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --accent: #18181b;
+  --board: #e6dcc8;
+  --board-line: #3f382e;
 }
 html, body {
   margin: 0;
@@ -23,73 +26,98 @@ html, body {
   line-height: var(--gr-lh-body);
   min-height: 100vh;
   min-height: 100dvh;
-}
-body {
-  background-image:
-    radial-gradient(44.72rem 27.64rem at 0% 0%, rgba(255, 248, 232, .92), transparent 62%),
-    radial-gradient(27.64rem 44.72rem at 100% 100%, rgba(138, 83, 16, .08), transparent 58%);
+  overflow-x: clip;
 }
 .page {
+  box-sizing: border-box;
   max-width: var(--gr-content);
   margin: 0 auto;
-  padding: var(--gr-space-xl) var(--gr-space-md) var(--gr-space-2xl);
+  padding: var(--gr-space-2xl) var(--gr-space-md);
   display: grid;
   grid-template-columns: 1.618fr 1fr;
-  gap: var(--gr-space-lg);
-  align-items: start;
-  min-height: calc(100vh - 2 * var(--gr-space-xl));
+  gap: var(--gr-space-xl);
+  align-items: center;
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 .intro h1 {
   margin: 0;
   font-size: var(--gr-fs-xl);
+  font-weight: 500;
   line-height: var(--gr-lh-tight);
-  letter-spacing: .02em;
+  letter-spacing: -0.03em;
 }
 .intro p {
   margin: var(--gr-space-sm) 0 0;
   color: var(--muted);
   font-size: var(--gr-fs-sm);
-  line-height: var(--gr-lh-loose);
+  line-height: var(--gr-lh-body);
 }
 .card {
   display: block;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 1rem;
-  padding: var(--gr-space-lg);
+  border-radius: 2px;
+  padding: var(--gr-space-md);
   color: inherit;
   text-decoration: none;
-  box-shadow: 0 14px 38px rgba(71, 55, 29, .10);
+}
+.card:hover {
+  border-color: #d4d4d8;
 }
 .card:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--accent) 68%, transparent);
-  outline-offset: 2px;
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 .card .media {
-  aspect-ratio: var(--gr-ratio);
-  border-radius: .75rem;
-  background:
-    radial-gradient(circle at 38% 38%, #111 0 18%, transparent 19%),
-    radial-gradient(circle at 64% 64%, #fff 0 16%, transparent 17%),
-    linear-gradient(135deg, #e8d3a4, #dcb26a 58%, #c9a05a);
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border-radius: 1px;
+  background: var(--board);
+  box-shadow: inset 0 0 0 1px rgba(63, 56, 46, .16);
   margin-bottom: var(--gr-space-sm);
+  position: relative;
+  overflow: hidden;
+}
+.card .media::before,
+.card .media::after {
+  content: "";
+  position: absolute;
+  inset: 11%;
+}
+.card .media::before {
+  background-image:
+    repeating-linear-gradient(to right, var(--board-line) 0 1px, transparent 1px calc(100% / 14)),
+    repeating-linear-gradient(to bottom, var(--board-line) 0 1px, transparent 1px calc(100% / 14));
+}
+.card .media::after {
+  background:
+    radial-gradient(circle at 35.71% 35.71%, #1a1a1a 0 4.6%, transparent 4.85%),
+    radial-gradient(circle at 64.29% 64.29%, #fafafa 0 4.2%, #d4d4d8 4.55%, transparent 4.85%);
 }
 .card h2 {
   margin: 0;
   font-size: var(--gr-fs-md);
+  font-weight: 500;
   line-height: var(--gr-lh-tight);
-  color: var(--accent);
+  color: var(--ink);
 }
 .card p {
   margin: var(--gr-space-xs) 0 0;
   color: var(--muted);
   font-size: var(--gr-fs-sm);
+  line-height: var(--gr-lh-body);
 }
 @media (max-width: 40rem) {
   .page {
     grid-template-columns: 1fr;
-    padding: var(--gr-space-lg) var(--gr-space-sm) var(--gr-space-xl);
-    min-height: 0;
+    align-items: stretch;
+    align-content: start;
+    gap: var(--gr-space-lg);
+    padding: var(--gr-space-xl) var(--gr-space-sm) var(--gr-space-2xl);
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
