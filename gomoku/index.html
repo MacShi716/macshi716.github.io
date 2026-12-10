@@ -219,6 +219,8 @@ body.focus.fchat .fbar{position:fixed;top:0;left:0;right:0;z-index:30;background
 #petFloat.min .ph .pmin{width:40px;height:40px;font-size:20px}
 @media (pointer:coarse){#petFloat .ph button{width:34px;height:34px;font-size:16px}#petFloat .ph{top:-12px;right:-12px}}
 .petimg.mini{width:26px;height:26px;vertical-align:middle;margin-right:4px}.frow.rec .rsn{color:#2e8b57}
+/* 每日签到 / 任务（只做基本布局，美化交给网页美化bot） */
+.signrow{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.signday{flex:1 1 40px;text-align:center;font-size:12px;border:1px solid #ddd;border-radius:6px;padding:4px 2px;min-width:40px}.signday.on{border-color:var(--accent);font-weight:600}.taskrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #eee}.taskrow .btn{min-height:36px}
 .xpbar{height:5px;background:#0001;border-radius:3px;overflow:hidden;margin:3px 0}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#5ad17a,#2e8b57)}
 #petFloat .plv{position:absolute;left:0;right:0;bottom:-14px;text-align:center;font:700 11px/1 system-ui;color:#3b2f22;pointer-events:none}
 #petFloat .plv .xpbar{height:4px;margin:2px 10px 0;background:#fff8}
@@ -424,7 +426,7 @@ canvas#board, #board { aspect-ratio: auto; }
     <div class="grp" data-g="acct"><span>账号 · 社交</span><i></i><button type="button">收起</button></div>
     <div class="card" id="acctCard">
       <div class="acct"><span class="av" id="acAv">👤</span><div><b id="acNick">游客</b><div class="sub" id="acSub">未登录</div></div></div>
-      <div class="btns"><button class="btn" id="btnProfile">我的 / 账号</button><button class="btn" id="btnShop">商城</button><button class="btn" id="btnPets">宠物/抽卡</button><button class="btn" id="btnFriends">好友<span class="badge" id="frBadge"></span></button><button class="btn" id="btnBoardTop" title="段位榜 / 巅峰论剑 / 战力榜 / 好友榜，任何模式下都可打开">🏆 排行榜</button></div>
+      <div class="btns"><button class="btn" id="btnProfile">我的 / 账号</button><button class="btn" id="btnShop">商城</button><button class="btn" id="btnPets">宠物/抽卡</button><button class="btn" id="btnDaily">每日<span class="badge" id="dailyBadge"></span></button><button class="btn" id="btnFriends">好友<span class="badge" id="frBadge"></span></button><button class="btn" id="btnBoardTop" title="段位榜 / 巅峰论剑 / 战力榜 / 好友榜，任何模式下都可打开">🏆 排行榜</button></div>
     </div>
     <div class="grp" data-g="online"><span>联机对战</span><i></i><button type="button">收起</button></div>
     <div class="card" id="onlineCard" style="display:none">
@@ -499,6 +501,7 @@ canvas#board, #board { aspect-ratio: auto; }
 <div class="modal" id="petModal"><div class="modal-box"><h2>宠物 · 抽卡 <button class="btn" id="btnGlog">抽卡记录</button> <button class="btn close" id="petClose">关闭</button></h2><div id="petBody"></div></div></div>
 <div id="petFloat" style="display:none"><div class="petimg"></div><div class="say"></div><div class="ph"><button class="pgrip" title="拖动宠物" aria-label="拖动宠物">✥</button><button class="ppat" title="摸摸它" aria-label="摸摸宠物">❤</button><button class="pmin" title="收起/展开" aria-label="收起宠物">–</button></div></div>
 <div id="vsIntro" aria-hidden="true"><canvas></canvas><div class="vs-side vs-l"><div class="vs-row"><span class="vs-av" id="vsAvL"></span><span class="vs-pet" id="vsPetL"></span></div><div class="vs-nm" id="vsNmL"></div><div class="vs-sub" id="vsSubL"></div></div><div class="vs-side vs-r"><div class="vs-row"><span class="vs-av" id="vsAvR"></span><span class="vs-pet" id="vsPetR"></span></div><div class="vs-nm" id="vsNmR"></div><div class="vs-sub" id="vsSubR"></div></div><div class="vs-flash"></div><div class="vs-mid">VS</div><div class="vs-skip">点击任意处跳过</div></div>
+<div class="modal" id="dailyModal"><div class="modal-box"><h2>每日签到 · 任务 <button class="btn close" id="dailyClose">关闭</button></h2><div id="dailyBody"></div></div></div>
 <div class="modal" id="shopModal"><div class="modal-box"><h2>积分商城 <button class="btn close" id="shopClose">关闭</button></h2><div id="shopBody"></div></div></div>
 <div class="modal" id="frModal"><div class="modal-box"><h2>好友 <button class="btn close" id="frClose">关闭</button></h2><div id="frBody"></div></div></div>
 <div class="modal" id="schModal"><div class="modal-box small"><div id="schText"></div><div class="btns"><button class="btn primary" id="schJoin">一键加入</button><button class="btn" id="schLater">稍后</button></div></div></div>
@@ -1632,7 +1635,7 @@ function GomokuLogic() {
     if (!S.history.length) { updateAll(); return; }
     if (undoLeft() <= 0) { toast('困难难度每局最多悔棋 ' + UNDO_LIMIT + ' 次'); updateAll(); maybeAI(); return; }
     if (undoLimited()) S.hardUndos++;
-    S.undos++;
+    S.undos++; aiUndoReport();
     if (S.over) { S.over = false; S.winner = null; S.winCells = null; S.end = null; hideBanner(); }
     popOne();
     if (aiOn() && S.cur === aiColor() && S.history.length) popOne();   // 人机：撤回 AI + 自己
@@ -2687,13 +2690,14 @@ function GomokuLogic() {
   }
   function rankText(a) {
     if (!a) return '';
-    var nt = a.note ? ' · ' + a.note : '';
-    return rankText0(a) + nt;
+    var nt = a.note ? ' · ' + a.note : '', fw = a.firstWin ? ' · 今日首胜 +' + a.firstWin : '';
+    return rankText0(a) + nt + fw;
   }
   function rankText0(a) {
-    if (a.peak) return '巅峰论剑 ' + (a.peak.delta >= 0 ? '+' : '') + a.peak.delta + '（' + a.peak.pp + '）';
+    if (a.peak) return '巅峰论剑 ' + (a.peak.delta >= 0 ? '+' : '') + a.peak.delta + '（' + a.peak.pp + '）' + (a.peak.note ? ' · ' + a.peak.note : '');
     if (!a.rank) return '';
     var r = a.rank, s = r.delta > 0 ? '+1★' : r.delta < 0 ? '-1★' : '星数不变';
+    if (r.skip) return s + (r.note ? '（' + r.note + '）' : '') + ' · ' + r.label;
     if (r.prot === 'card') s += '（保星卡生效）'; else if (r.prot === 'tier') s += '（新手段位不掉星）'; else if (r.prot === 'gain') s += '（获得保星卡）';
     return s + ' · ' + r.label + (r.promoted ? ' · 晋级！' : r.demoted ? ' · 降段' : '');
   }
@@ -2818,6 +2822,12 @@ function GomokuLogic() {
     ensurePlayer().then(function () { return apiCall('ai_start', Object.assign({ diff: t.diff, color: t.color, rule: t.rule }, pauth())); })
       .then(function (j) { if (S.aiT !== t) return; t.gid = j.gid; if (t.endWanted) aiReport(); }, function () { if (S.aiT === t) S.aiT = null; });
   }
+  // 人机计分局悔棋：报给服务器记在票据上（结算以服务器记录为准）；票据还没拿到时先标记，结算时一起报
+  function aiUndoReport() {
+    var t = S.aiT; if (!t || t.reported) return;
+    t.tainted = true;
+    if (t.gid) apiCall('ai_undo', Object.assign({ gid: t.gid }, pauth())).then(function () { }, function () { });
+  }
   function aiReport() {
     var t = S.aiT; if (!t || t.reported) return;
     if (!t.gid) { t.endWanted = true; return; }
@@ -2826,7 +2836,7 @@ function GomokuLogic() {
     S.aiResText = '积分结算中…'; refreshBanner();
     apiCall('ai_result', Object.assign({ gid: t.gid, moves: moves, undo: S.undos > 0 || t.tainted }, pauth())).then(function (j) {
       var a = j.award || {};
-      if (j.result === 'win') S.aiResText = a.total ? '积分 +' + a.total + '（基础 ' + a.base + (a.bonus ? ' + 连胜奖励 ' + a.bonus : '') + '）· ' + j.player.st + ' 连胜' + (a.note ? ' · ' + a.note : '') : (a.note || '本局不计积分');
+      if (j.result === 'win') S.aiResText = (a.total ? '积分 +' + a.total + '（基础 ' + a.base + (a.bonus ? ' + 连胜奖励 ' + a.bonus : '') + '）· ' + j.player.st + ' 连胜' + (a.note ? ' · ' + a.note : '') : (a.note || '本局不计积分')) + (a.firstWin ? ' · 今日首胜 +' + a.firstWin : '');
       else S.aiResText = j.result === 'loss' ? '连胜中断' : '和局';
       mergePlayer(j.player); refreshBanner();
     }, function (e) { S.aiResText = e.message; refreshBanner(); });
@@ -2858,6 +2868,8 @@ function GomokuLogic() {
     var tt = $('#acTtl'); if (!tt) { tt = document.createElement('div'); tt.id = 'acTtl'; tt.className = 'acttl'; $('#acSub').after(tt); }
     tt.textContent = p && p.ttl ? p.ttl : ''; tt.style.display = p && p.ttl ? '' : 'none';
     renderPhrases();
+    var db = $('#dailyBadge'); if (db) db.textContent = dailyCount(p && p.today) || '';
+    if ($('#dailyModal') && $('#dailyModal').classList.contains('show')) renderDaily();
   }
   function renderExSel() {
     var sf = $('#selPfx'), sb = $('#selPb'); if (!sf) return;
@@ -2933,12 +2945,44 @@ function GomokuLogic() {
     });
     return '<img src="' + c.toDataURL() + '" width="120" height="60" alt="">';
   }
+  // ================= 每日签到 / 每日任务（服务器权威；rid 防重试，和抽卡同一套）=================
+  function claimRid(w) {
+    var k = 'gomoku.claimrid.v1:' + ((MM.player && MM.player.pid) || 'guest'), st; try { st = JSON.parse(sessionStorage.getItem(k) || '{}') || {}; } catch (e) { st = {}; }
+    var d = (MM.player && MM.player.today && MM.player.today.d) || '', key = d + ':' + w;
+    if (!st[key]) { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); st[key] = 'c' + Date.now().toString(36) + Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); try { sessionStorage.setItem(k, JSON.stringify(st)); } catch (e) { } }
+    return { rid: st[key], done: function () { delete st[key]; try { sessionStorage.setItem(k, JSON.stringify(st)); } catch (e) { } } };
+  }
+  function dailyCount(t) { if (!t) return 0; var n = t.sign && !t.sign.done ? 1 : 0; (t.tasks || []).forEach(function (x) { if (!x.claimed && x.have >= x.need) n++; }); return n; }
+  function renderDaily() {
+    var b = $('#dailyBody'); if (!b) return;
+    var p = MM.player, t = p && p.today;
+    if (!p || !p.pid || !t || !t.tasks) { b.innerHTML = '<div class="empty">' + (MM.enabled === true ? '加载中…' : '联机服务未开启，暂时不能签到') + '</div>'; return; }
+    var sg = t.sign, rw = sg.rewards || [], cur = sg.done ? sg.streak : sg.streak + 1, h = '';
+    h += '<h3>每日签到</h3><div class="hint">连续签到 ' + rw.length + ' 天一轮，断签从第 1 天重新开始。已连续 <b>' + sg.streak + '</b> 天。</div>';
+    h += '<div class="signrow">' + rw.map(function (v, i) { var on = ((cur - 1) % rw.length) === i; return '<span class="signday' + (on ? ' on' : '') + '">第' + (i + 1) + '天<br><b>+' + v + '</b></span>'; }).join('') + '</div>';
+    h += '<div class="btns"><button class="btn primary" id="btnSign"' + (sg.done ? ' disabled' : '') + '>' + (sg.done ? '今天已签到' : '签到 +' + sg.next) + '</button></div>';
+    h += '<h3>每日任务</h3><div class="hint">真人积分赛和人机计分局都算（满 10 手；同一对手每天前 3 局）。首尔时间 0 点刷新。</div><div class="tasks">';
+    (t.tasks || []).forEach(function (x) { var ok = x.have >= x.need;
+      h += '<div class="taskrow"><span>' + esc(x.name) + ' <b>' + x.have + '/' + x.need + '</b></span><button class="btn mini" data-claim="' + x.id + '"' + (x.claimed || !ok ? ' disabled' : '') + '>' + (x.claimed ? '已领取' : '领取 +' + x.pts) + '</button></div>'; });
+    h += '</div><div class="hint">今日首胜奖励 +' + t.firstWinPts + '：' + (t.firstWin ? '已获得' : '赢下今天第一局计分对局自动发放') + '</div><div class="hint" id="dailyErr"></div>';
+    b.innerHTML = h;
+    $('#btnSign').onclick = function () { dailyClaim('sign'); };
+    b.querySelectorAll('[data-claim]').forEach(function (x) { x.onclick = function () { dailyClaim(x.dataset.claim); }; });
+  }
+  function dailyClaim(w) {
+    if (DAILY_BUSY) return; DAILY_BUSY = true; var r = claimRid(w);
+    apiCall('daily_claim', Object.assign({ what: w, rid: r.rid }, pauth())).then(function (j) {
+      DAILY_BUSY = false; r.done(); mergePlayer(j.player); renderDaily(); toast((w === 'sign' ? '签到成功，第 ' + j.streak + ' 天 ' : '任务奖励 ') + '+' + j.gain + ' 积分', true);
+    }, function (e) { DAILY_BUSY = false; if (e && e.status >= 400 && e.status < 500 && e.status !== 408 && e.status !== 429) r.done(); var er = $('#dailyErr'); if (er) er.textContent = e.message; refreshProfile(); });
+  }
+  var DAILY_BUSY = false;
+  function openDaily() { modal('dailyModal', true); renderDaily(); if (MM.enabled === true) ensurePlayer().then(function () { refreshProfile(); }, function (e) { var b = $('#dailyBody'); if (b) b.innerHTML = '<div class="empty">' + escM(e.message) + '</div>'; }); }
   function openShop() { modal('shopModal', true); renderShop(); apiCall('shop', {}).then(function (j) { SHOP = j; renderShop(); }, function (e) { $('#shopBody').innerHTML = '<div class="empty">' + escM(e.message) + '</div>'; }); }
   function renderShop() {
     if (!SHOP) { $('#shopBody').innerHTML = '<div class="empty">加载中…</div>'; return; }
     var p = MM.player, own = (p && p.own) || ['b_wood', 'k_classic', 'w_classic', 'q_basic'], eq = myEq();
     var h = '<div class="summary"><div>可用积分<b id="shopPts">' + ((p && p.pts) || 0) + '</b></div></div>';
-    h += '<div class="hint">积分与 Elo 排位分完全分开。获取：真人积分赛胜 ' + SHOP.pts.human.win + ' / 和 ' + SHOP.pts.human.draw + '；战胜 AI 简单 ' + SHOP.pts.ai[1] + ' / 中级 ' + SHOP.pts.ai[2] + ' / 困难 ' + SHOP.pts.ai[3] + '（悔棋局不计，人机每日上限 ' + SHOP.cap + '）；连胜奖励：第 n 连胜额外 +3×(n−1)，最多 +15；好友每天可互赠 20。<br>棋盘皮肤只有自己能看到；黑子 / 白子皮肤对手也能看到。</div>';
+    h += '<div class="hint">积分与 Elo 排位分完全分开。获取：真人积分赛胜 ' + SHOP.pts.human.win + ' / 和 ' + SHOP.pts.human.draw + '；战胜 AI 简单 ' + SHOP.pts.ai[1] + ' / 中级 ' + SHOP.pts.ai[2] + ' / 困难 ' + SHOP.pts.ai[3] + '（悔棋局不计，人机每日上限 ' + ((MM.player && MM.player.today && MM.player.today.aiCap) || SHOP.cap) + '）；连胜奖励：第 n 连胜额外 +3×(n−1)，最多 +15；每天第一局胜利 +' + ((SHOP.econ && SHOP.econ.FIRST_WIN) || 30) + '；每日签到和每日任务见「每日」；好友每天可互赠 20（注册满 3 天、打满 10 局才能送，每人每天最多收 60）。<br>棋盘皮肤只有自己能看到；黑子 / 白子皮肤对手也能看到。</div>';
     var TABS = [['skin', '棋盘/棋子', [['board', '棋盘'], ['black', '黑子'], ['white', '白子']]], ['cos', '宠物装扮', []], ['other', '其他', [['phrase', '快捷语']]]];
     SHOP.tab = SHOP_TAB;
     h += '<div class="seg shoptabs" role="tablist">' + TABS.map(function (t) { return '<button role="tab" data-stab="' + t[0] + '" class="' + (SHOP.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
@@ -3035,7 +3079,7 @@ function GomokuLogic() {
   }
   var PET_FILES_META = null;
   var PETDEF = null, PETS_FALLBACK = [['alphago', '阿尔法狗', 'SSR'], ['alphazero', '零零', 'SSR'], ['jueyi', '绝艺', 'SSR'], ['deepblue', '深蓝', 'SSR'], ['katago', '卡塔猫', 'SR'], ['leela', '莉拉', 'SR'], ['muzero', '缪零', 'SR'], ['yixin', '弈心', 'SR'], ['rapfi', '疾风', 'SR'], ['pluribus', '扑克鸦', 'SR'], ['stockfish', '鳕鱼鲨', 'R'], ['xingzhen', '星阵', 'R'], ['elf', '小精灵', 'R'], ['komodo', '科莫多', 'R'], ['chinook', '奇努克', 'R'], ['logistello', '翻翻', 'R'], ['tdgammon', '骰子鼠', 'R'], ['qizi', '小棋子', 'N'], ['suanpan', '算盘猫', 'N'], ['guigui', '天元龟', 'N'], ['panda', '黑白崽', 'N'], ['wulian', '五连虫', 'N'], ['hamster', '棋盒鼠', 'N'], ['firefly', '星位萤', 'N']].map(function (x) { return { id: x[0], name: x[1], rar: x[2] }; });
-  var STAGE_LV = [1, 15, 30, 60, 90], MAXLV = 100, SUPER_COST = 5000, superCost = function (st) { return (st || 1) >= 4 ? Math.round(SUPER_COST * 0.8) : SUPER_COST; }, FORM_NAME = { human: '拟人态', beast: '超兽态' };
+  var STAGE_LV = [1, 15, 30, 60, 90], MAXLV = 100, SUPER_COST = 5000, discAt = function () { return (PETDEF && PETDEF.star && PETDEF.star.DISC_AT) || 3; }, superCost = function (st) { var dc = PETDEF && PETDEF.star && PETDEF.star.DISC != null ? PETDEF.star.DISC : 0.2; return (st || 1) >= discAt() ? Math.round(SUPER_COST * (1 - dc)) : SUPER_COST; }, FORM_NAME = { human: '拟人态', beast: '超兽态' };
   function petList() { return (PETDEF && PETDEF.pets) || PETS_FALLBACK; }
   var RAR_NEXT = { N: 'R', R: 'SR' }, REV_COST = { N: 1000, R: 3000 };
   function effRar(id) { var i = petInfo(id) || {}, p = MM.player; return p && p.prev && p.prev[id] && RAR_NEXT[i.rar] ? RAR_NEXT[i.rar] : i.rar; }
@@ -3189,7 +3233,7 @@ function GomokuLogic() {
     var p = MM.player || {}, own = myPets(), G0 = (PETDEF && PETDEF.gacha) || { ONE: 100, TEN: 900, RATES: { N: .6, R: .28, SR: .1, SSR: .02 }, PITY: 80, TEN_MIN: 'SR' };
     var GS = gachaStats(G0), shownPts = (typeof p.pts === 'number' && isFinite(p.pts)) ? p.pts : 0, TMIN = G0.TEN_MIN || 'R';
     var h = '<div class="summary"><div>可用积分<b id="petPts">' + (p.pts || 0) + '</b></div><div>距 SSR 保底<b id="petPity">' + (G0.PITY - (p.pity || 0)) + '</b> 抽</div><div>已收集<b>' + Object.keys(own).length + ' / ' + petList().length + '</b></div></div>';
-    h += '<div class="hint" id="petRates">说明：保底计数按账号保存，出 SSR 后重置。<span id="petEff">约 ' + (GS.reach * 100).toFixed(1) + '% 的情况会抽到第 ' + G0.PITY + ' 抽保底。</span>抽到已有宠物计入升星：1→2★ 需 1 个重复，2→3★ 2 个，3→4★ 3 个，4→5★ 4 个；满 5★ 后重复换积分（N 10 / R 30 / SR 100 / SSR 300）。<br>星级效果：每星经验 +10%；2★ 解锁变色；3★ 专属待机动作与称号；4★ 超进化 8 折；5★ 金色头像框、VS 闪光和排行榜徽章。<br>宠物成长：装备的宠物在积分赛（胜 30 / 和 15 / 负 10 经验，连胜每场 +20%，最多 +100%）和人机对局（经验减半）中获得经验；本地双人不计。15 / 30 / 60 / 90 级进化，100 级可花 ' + SUPER_COST + ' 积分超进化为拟人态或超兽态。<br>抚摸出战宠物：每点一下 +50 经验，每天最多 2000（和经验卡一样最多练到 90 级）。</div>';
+    h += '<div class="hint" id="petRates">说明：保底计数按账号保存，出 SSR 后重置。<span id="petEff">约 ' + (GS.reach * 100).toFixed(1) + '% 的情况会抽到第 ' + G0.PITY + ' 抽保底。</span>抽到已有宠物计入升星：1→2★ 需 1 个重复，2→3★ 2 个，3→4★ 3 个，4→5★ 4 个；满 5★ 后重复换积分（' + (function () { var o = G0.OVER || { N: 10, R: 30, SR: 100, SSR: 500 }; return 'N ' + o.N + ' / R ' + o.R + ' / SR ' + o.SR + ' / SSR ' + o.SSR; })() + '）。<br>星级效果：每星经验 +10%；2★ 解锁变色；3★ 专属待机动作与称号；' + discAt() + '★ 起超进化 8 折；5★ 金色头像框、VS 闪光和排行榜徽章。<br>宠物成长：装备的宠物在积分赛（胜 30 / 和 15 / 负 10 经验，连胜每场 +20%，最多 +100%）和人机对局（经验减半）中获得经验；本地双人不计。15 / 30 / 60 / 90 级进化，100 级可花 ' + SUPER_COST + ' 积分超进化为拟人态或超兽态。<br>抚摸出战宠物：每点一下 +50 经验，每天最多 2000（和经验卡一样最多练到 90 级）。</div>';
     (function () { var pr = p.rates, PL = (PETDEF && PETDEF.pets) || []; if (!pr || !PL.length) return; var any5 = PL.some(function (x) { return (own[x.id] || 0) >= 5; });
       h += '<details class="hint" id="petRateList"' + (any5 ? ' open' : '') + '><summary>我的单宠掉率' + (any5 ? '（已 5★ 的宠物掉率降为 1/4，让出的概率平分给同稀有度未满星宠物）' : '') + '</summary><div class="ratelist">' + ['SSR', 'SR', 'R', 'N'].map(function (r) { return '<div><span class="rar ' + r + '">' + r + '</span> ' + PL.filter(function (x) { return x.rar === r; }).map(function (x) { var v = pr[x.id] || 0, m5 = (own[x.id] || 0) >= 5; return '<span class="rt' + (m5 ? ' m5' : '') + '" data-rate="' + x.id + '">' + esc(x.name) + (m5 ? '★5' : '') + ' ' + (v * 100).toFixed(v < 0.01 ? 3 : 2) + '%</span>'; }).join(' · ') + '</div>'; }).join('') + '</div></details>'; })();
     h += '<div class="oddsline" id="petOdds">概率公示：<span class="rar SSR">SSR</span> ' + Math.round(G0.RATES.SSR * 100) + '%（算上保底综合约 ' + (GS.eff * 100).toFixed(2) + '%，平均约 ' + GS.avg.toFixed(1) + ' 抽）· <span class="rar SR">SR</span> ' + Math.round(G0.RATES.SR * 100) + '% · <span class="rar R">R</span> ' + Math.round(G0.RATES.R * 100) + '% · <span class="rar N">N</span> ' + Math.round(G0.RATES.N * 100) + '% · 第 ' + G0.PITY + ' 抽必出 SSR · 十连至少 1 个 ' + TMIN + '</div>';
@@ -3210,7 +3254,7 @@ function GomokuLogic() {
         if (own[pt.id] >= 3) { var er = effRar(pt.id), pk = er === 'SR' || er === 'SSR' ? '胜局积分 +10% · 专属表情' : er === 'R' ? '胜局积分 +5%' : ''; if (pk) h += '<div class="sub perk">3★ 加成：' + pk + '</div>'; }
         if (REV_COST[pt.rar] && !(p.prev || {})[pt.id]) h += g.lv >= 60 && own[pt.id] >= 5 ? '<button class="btn mini rvbtn" data-rev="' + pt.id + '">逆转（' + REV_COST[pt.rar] + ' 积分）</button>' : '<div class="sub">逆转：60 级 + 5★ 解锁</div>';
         if (own[pt.id] >= 2) h += '<button class="btn mini" data-hue="' + pt.id + '" data-on="' + (g.hue ? '' : '1') + '">' + (g.hue ? '原色' : '变色') + '</button>';
-        if (g.lv >= MAXLV && !g.sup) h += '<div class="sub">超进化 ' + superCost(own[pt.id]) + ' 积分' + (own[pt.id] >= 4 ? '（4★ 8 折）' : '') + '</div><button class="btn mini" data-sup="human" data-p="' + pt.id + '">拟人态</button><button class="btn mini" data-sup="beast" data-p="' + pt.id + '">超兽态</button>';
+        if (g.lv >= MAXLV && !g.sup) h += '<div class="sub">超进化 ' + superCost(own[pt.id]) + ' 积分' + (own[pt.id] >= discAt() ? '（' + discAt() + '★ 8 折）' : '') + '</div><button class="btn mini" data-sup="human" data-p="' + pt.id + '">拟人态</button><button class="btn mini" data-sup="beast" data-p="' + pt.id + '">超兽态</button>';
       } else h += '<div class="sub">未获得</div>';
       h += '</div>';
     });
@@ -3484,7 +3528,7 @@ function GomokuLogic() {
     }, function () { });
   }
   var ACCT_API = { openGlog: openGlog, petAnim: { PET_ANIM: PET_ANIM, PET_ANIM_DEFAULT: PET_ANIM_DEFAULT, setFiles: function (f) { PET_FILES = f; } }, openPets: openPets, playIntro: playIntro, endIntro: endIntro, setPetShow: setPetShow, petImg: petImg, stageOf: stageOf, PETSET: PETSET, renderFloat: renderFloat, petSay: petSay, petFx: petFx, openAcct: openAcct, openShop: openShop, openFriends: openFriends, friendPoll: friendPoll, mergePlayer: mergePlayer, FR: FR, joinSched: joinSched, aiState: function () { return S.aiT && { gid: S.aiT.gid, diff: S.aiT.diff, reported: !!S.aiT.reported, text: S.aiResText }; } };
-  $('#btnProfile').onclick = openAcct; $('#btnShop').onclick = openShop; $('#btnPets').onclick = openPets; $('#petClose').onclick = function () { modal('petModal', false); }; $('#btnGlog').onclick = function () { openGlog(1, ''); }; $('#glogClose').onclick = function () { modal('glogModal', false); };
+  $('#btnProfile').onclick = openAcct; $('#btnShop').onclick = openShop; $('#btnDaily').onclick = openDaily; $('#dailyClose').onclick = function () { modal('dailyModal', false); }; $('#btnPets').onclick = openPets; $('#petClose').onclick = function () { modal('petModal', false); }; $('#btnGlog').onclick = function () { openGlog(1, ''); }; $('#glogClose').onclick = function () { modal('glogModal', false); };
   $('#chkPet').checked = PETSET.show; $('#chkPet').onchange = function (e) { setPetShow(e.target.checked); };
   if (settings.intro !== false) settings.intro = true; $('#chkIntro').checked = settings.intro; $('#chkIntro').onchange = function (e) { settings.intro = e.target.checked; saveSettings(); }; $('#btnFriends').onclick = openFriends;
   $('#acctClose').onclick = function () { modal('acctModal', false); };
