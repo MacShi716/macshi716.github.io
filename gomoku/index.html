@@ -202,6 +202,8 @@ body.focus.fchat .fbar{position:fixed;top:0;left:0;right:0;z-index:30;background
 @keyframes ssrFlash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 .gacha-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* odds disclosure line: always visible (not folded by foldHints) */
+.oddsline{font-size:13px;line-height:1.6;margin:6px 0 2px}
 #petFloat{position:fixed;z-index:9;width:84px;height:84px;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none}
 #petFloat .petimg{width:84px;height:84px}
 #petFloat .ph{position:absolute;top:-6px;right:-6px;display:flex;gap:2px;pointer-events:auto}
@@ -3020,7 +3022,7 @@ function GomokuLogic() {
     box.className = box.className.replace(/\bpa-[\w-]+/g, '').trim();
     if (cfg.sprite) {
       var sp = document.createElement('div'), n = cfg.frames || 1, ms = cfg.ms || Math.round(n / (cfg.fps || 10) * 1000);
-      sp.className = 'pa-sprite'; sp.style.backgroundImage = 'url(/pets/' + cfg.sprite + ')'; sp.style.backgroundSize = (n * 100) + '% 100%';
+      sp.className = 'pa-sprite'; sp.style.backgroundImage = 'url(' + PET_BASE + cfg.sprite + ')'; sp.style.backgroundSize = (n * 100) + '% 100%';
       sp.style.animation = 'paSprite ' + ms + 'ms steps(' + n + ') ' + (loop ? 'infinite' : '1');
       sp.style.setProperty('--paEnd', (n > 1 ? 100 * n / (n - 1) : 0) + '% 0');
       box.appendChild(sp); box.classList.add('pa-has-sprite');
@@ -3082,18 +3084,20 @@ function GomokuLogic() {
     for (var i = 0; i < stage; i++) h += '<path d="M' + (38 + i * 8) + ' 98 l4 -8 l4 8z" fill="#ffd23f" stroke="#a87b00" stroke-width=".8"/>';
     return h + '</svg>';
   }
+  // pet assets live next to the page: 'pets/' works at the Vercel root and under GitHub Pages /gomoku/
+  var PET_BASE = 'pets/';
   var PET_MISS = {};
   function petImgSrcs(id, g) {
     g = g || {}; var st = stageOf(g.lv || 1), l = [];
-    if (g.rev) l.push('/pets/' + id + '_rev.png');
-    if (g.sup) l.push('/pets/' + id + '_' + g.sup + '.png');
-    if (st > 0) l.push('/pets/' + id + '_s' + st + '.png');
-    l.push('/pets/' + id + '_s0.png', '/pets/' + id + '.png');
-    return l.filter(function (u) { return PET_FILES && PET_FILES[u.slice(6)] && !PET_MISS[u]; });
+    if (g.rev) l.push(PET_BASE + id + '_rev.png');
+    if (g.sup) l.push(PET_BASE + id + '_' + g.sup + '.png');
+    if (st > 0) l.push(PET_BASE + id + '_s' + st + '.png');
+    l.push(PET_BASE + id + '_s0.png', PET_BASE + id + '.png');
+    return l.filter(function (u) { return PET_FILES && PET_FILES[u.slice(PET_BASE.length)] && !PET_MISS[u]; });
   }
   // /pets/index.json 列出已上传的图片（{"files":["alphago_s0.png",...]}）；未列出的直接用内置 SVG，避免大量 404
   var PET_FILES = null;
-  fetch('/pets/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { files: [] }; }).then(function (j) {
+  fetch(PET_BASE + 'index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { files: [] }; }).then(function (j) {
     PET_FILES = {}; (j.files || []).forEach(function (f) { PET_FILES[String(f)] = 1; }); PET_FILES_META = j.anims || {};
     if (j.files && j.files.length) { FL.key = ''; renderFloat(); if ($('#petModal').classList.contains('show')) renderPets(); }
   }, function () { PET_FILES = {}; });
@@ -3140,13 +3144,22 @@ function GomokuLogic() {
   function cosLayers(cos) {
     if (!cos) return '';
     return ['fx', 'acc', 'hat'].map(function (sl) { var id = cos[sl]; if (!id) return ''; var f = 'cosmetics/' + id + '.png';
-      return PET_FILES && PET_FILES[f] ? '<img class="cosl cos-' + sl + '" alt="" src="/pets/' + f + '">' : '<i class="cosl cos-' + sl + ' cosph-' + id + '"></i>'; }).join('');
+      return PET_FILES && PET_FILES[f] ? '<img class="cosl cos-' + sl + '" alt="" src="' + PET_BASE + f + '">' : '<i class="cosl cos-' + sl + ' cosph-' + id + '"></i>'; }).join('');
   }
   function myPets() { return (MM.player && MM.player.pets) || {}; }
   function myGrow(id) { var p = MM.player, g = (p && p.pgrow && p.pgrow[id]) || { lv: 1, xp: 0 }, c = p && p.pcos && p.pcos[id]; g = Object.assign({}, g, { star: (p && p.pets && p.pets[id]) || 1, hue: !!(p && p.phue && p.phue[id]), rev: !!(p && p.prev && p.prev[id]) }); if (c && Object.keys(c).length) g.cos = c; return g; }
   function expBar(g) { var full = g.lv >= MAXLV, n = full ? 1 : expNeed(g.lv); return '<div class="xpbar" title="' + (full ? '满级' : g.xp + ' / ' + n) + '"><i style="width:' + (full ? 100 : Math.min(100, g.xp / n * 100)) + '%"></i></div>'; }
   // ---- 抽卡面板 ----
-  var PG = { busy: false, last: null };
+  // 按账号保存在 sessionStorage：刷新页面后再点同样的抽数，也带同一个 rid
+  function ridStore() { var k = 'gomoku.drawrid.v1:' + ((MM.player && MM.player.pid) || 'guest'); try { return JSON.parse(sessionStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
+  function ridSave(o) { var k = 'gomoku.drawrid.v1:' + ((MM.player && MM.player.pid) || 'guest'); try { if (Object.keys(o).length) sessionStorage.setItem(k, JSON.stringify(o)); else sessionStorage.removeItem(k); } catch (e) { } }
+  var PG = { busy: false, last: null, get rid() { return ridStore(); }, set rid(v) { ridSave(v || {}); } };
+  // 防重试重复扣分：一次抽卡点击生成一个 rid；只有服务器明确返回结果才清掉。超时/断网后再点同样的抽数，带同一个 rid，服务器返回第一次的结果
+  function drawRid(n) {
+    var st = ridStore(); if (st[n]) return st[n];
+    var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a);
+    st[n] = 'd' + Date.now().toString(36) + Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); ridSave(st); return st[n];
+  }
   var GLOG = { page: 1, rar: '' };
   function openGlog(page, rar) {
     if (page) GLOG.page = page; if (rar != null) GLOG.rar = rar;
@@ -3170,13 +3183,17 @@ function GomokuLogic() {
     }, function (e) { $('#glogBody').innerHTML = '<div class="empty">' + escM(e.message) + '</div>'; });
   }
   function openPets() { modal('petModal', true); renderPets(); apiCall('pets', {}).then(function (j) { PETDEF = j; renderPets(); }, function () { }); if (MM.player && MM.player.pid) apiCall('profile', pauth()).then(function (j) { mergePlayer(j.player); renderPets(); }, function () { }); }
+  // 抽卡统计（按配置精确计算）：单抽 SSR 概率 r，第 PITY 抽必出。avg = sum_{k=0}^{PITY-1} (1-r)^k，eff = 1/avg，reach = (1-r)^(PITY-1)
+  function gachaStats(G) { var q = 1 - G.RATES.SSR, avg = 0; for (var k = 0; k < G.PITY; k++) avg += Math.pow(q, k); return { avg: avg, eff: 1 / avg, reach: Math.pow(q, G.PITY - 1) }; }
   function renderPets() {
-    var p = MM.player || {}, own = myPets(), G0 = (PETDEF && PETDEF.gacha) || { ONE: 100, TEN: 900, RATES: { N: .6, R: .28, SR: .1, SSR: .02 }, PITY: 80, DUP: 20 };
+    var p = MM.player || {}, own = myPets(), G0 = (PETDEF && PETDEF.gacha) || { ONE: 100, TEN: 900, RATES: { N: .6, R: .28, SR: .1, SSR: .02 }, PITY: 80, TEN_MIN: 'SR' };
+    var GS = gachaStats(G0), shownPts = (typeof p.pts === 'number' && isFinite(p.pts)) ? p.pts : 0, TMIN = G0.TEN_MIN || 'R';
     var h = '<div class="summary"><div>可用积分<b id="petPts">' + (p.pts || 0) + '</b></div><div>距 SSR 保底<b id="petPity">' + (G0.PITY - (p.pity || 0)) + '</b> 抽</div><div>已收集<b>' + Object.keys(own).length + ' / ' + petList().length + '</b></div></div>';
-    h += '<div class="hint" id="petRates">卡池概率（公开）：<span class="rar N">N</span> ' + Math.round(G0.RATES.N * 100) + '% · <span class="rar R">R</span> ' + Math.round(G0.RATES.R * 100) + '% · <span class="rar SR">SR</span> ' + Math.round(G0.RATES.SR * 100) + '% · <span class="rar SSR">SSR</span> ' + Math.round(G0.RATES.SSR * 100) + '%。第 ' + G0.PITY + ' 抽必出 SSR（保底计数按账号保存，出 SSR 后重置）；十连至少 1 个 R 及以上；抽到已有宠物计入升星：1→2★ 需 1 个重复，2→3★ 2 个，3→4★ 3 个，4→5★ 4 个；满 5★ 后重复换积分（N 10 / R 30 / SR 100 / SSR 300）。<br>星级效果：每星经验 +10%；2★ 解锁变色；3★ 专属待机动作与称号；4★ 超进化 8 折；5★ 金色头像框、VS 闪光和排行榜徽章。<br>宠物成长：装备的宠物在积分赛（胜 30 / 和 15 / 负 10 经验，连胜每场 +20%，最多 +100%）和人机对局（经验减半）中获得经验；本地双人不计。15 / 30 / 60 / 90 级进化，100 级可花 ' + SUPER_COST + ' 积分超进化为拟人态或超兽态。<br>抚摸出战宠物：每点一下 +50 经验，每天最多 2000（和经验卡一样最多练到 90 级）。</div>';
+    h += '<div class="hint" id="petRates">说明：保底计数按账号保存，出 SSR 后重置。<span id="petEff">约 ' + (GS.reach * 100).toFixed(1) + '% 的情况会抽到第 ' + G0.PITY + ' 抽保底。</span>抽到已有宠物计入升星：1→2★ 需 1 个重复，2→3★ 2 个，3→4★ 3 个，4→5★ 4 个；满 5★ 后重复换积分（N 10 / R 30 / SR 100 / SSR 300）。<br>星级效果：每星经验 +10%；2★ 解锁变色；3★ 专属待机动作与称号；4★ 超进化 8 折；5★ 金色头像框、VS 闪光和排行榜徽章。<br>宠物成长：装备的宠物在积分赛（胜 30 / 和 15 / 负 10 经验，连胜每场 +20%，最多 +100%）和人机对局（经验减半）中获得经验；本地双人不计。15 / 30 / 60 / 90 级进化，100 级可花 ' + SUPER_COST + ' 积分超进化为拟人态或超兽态。<br>抚摸出战宠物：每点一下 +50 经验，每天最多 2000（和经验卡一样最多练到 90 级）。</div>';
     (function () { var pr = p.rates, PL = (PETDEF && PETDEF.pets) || []; if (!pr || !PL.length) return; var any5 = PL.some(function (x) { return (own[x.id] || 0) >= 5; });
       h += '<details class="hint" id="petRateList"' + (any5 ? ' open' : '') + '><summary>我的单宠掉率' + (any5 ? '（已 5★ 的宠物掉率降为 1/4，让出的概率平分给同稀有度未满星宠物）' : '') + '</summary><div class="ratelist">' + ['SSR', 'SR', 'R', 'N'].map(function (r) { return '<div><span class="rar ' + r + '">' + r + '</span> ' + PL.filter(function (x) { return x.rar === r; }).map(function (x) { var v = pr[x.id] || 0, m5 = (own[x.id] || 0) >= 5; return '<span class="rt' + (m5 ? ' m5' : '') + '" data-rate="' + x.id + '">' + esc(x.name) + (m5 ? '★5' : '') + ' ' + (v * 100).toFixed(v < 0.01 ? 3 : 2) + '%</span>'; }).join(' · ') + '</div>'; }).join('') + '</div></details>'; })();
-    h += '<div class="gacha-btns"><button class="btn primary" id="draw1">单抽 · ' + G0.ONE + ' 积分</button><button class="btn primary" id="draw10">十连 · ' + G0.TEN + ' 积分</button><label class="chk"><input type="checkbox" id="petShow2"' + (PETSET.show ? ' checked' : '') + '>显示宠物</label></div>';
+    h += '<div class="oddsline" id="petOdds">概率公示：<span class="rar SSR">SSR</span> ' + Math.round(G0.RATES.SSR * 100) + '%（算上保底综合约 ' + (GS.eff * 100).toFixed(2) + '%，平均约 ' + GS.avg.toFixed(1) + ' 抽）· <span class="rar SR">SR</span> ' + Math.round(G0.RATES.SR * 100) + '% · <span class="rar R">R</span> ' + Math.round(G0.RATES.R * 100) + '% · <span class="rar N">N</span> ' + Math.round(G0.RATES.N * 100) + '% · 第 ' + G0.PITY + ' 抽必出 SSR · 十连至少 1 个 ' + TMIN + '</div>';
+    h += '<div class="gacha-btns"><button class="btn primary" id="draw1"' + (shownPts < G0.ONE ? ' disabled title="积分不足"' : '') + '>单抽 · ' + G0.ONE + ' 积分</button><button class="btn primary" id="draw10"' + (shownPts < G0.TEN ? ' disabled title="积分不足"' : '') + '>十连 · ' + G0.TEN + ' 积分</button>' + (shownPts < G0.ONE ? '<span class="sub" id="drawLack">积分不足，暂时不能抽</span>' : '') + '<label class="chk"><input type="checkbox" id="petShow2"' + (PETSET.show ? ' checked' : '') + '>显示宠物</label></div>';
     h += '<div class="gacha-res" id="gachaRes"></div><div class="olerr" id="petErr"></div><h3>图鉴</h3><div class="pgrid" id="petGrid">';
     petList().forEach(function (pt) {
       var has = own[pt.id] != null, g = myGrow(pt.id), on = p.pet === pt.id;
@@ -3199,7 +3216,7 @@ function GomokuLogic() {
     });
     $('#petBody').innerHTML = h + '</div>';
     var fail = function (e) { setMsg($('#petErr'), e.message); PG.busy = false; };
-    $('#draw1').onclick = function () { doDraw(1, fail); }; $('#draw10').onclick = function () { doDraw(10, fail); };
+    $('#draw1').onclick = function () { doDraw(1, fail); }; $('#draw10').onclick = function () { var cur = (MM.player || {}).pts || 0; if (!window.confirm('十连抽卡将花费 ' + G0.TEN + ' 积分。\n当前 ' + cur + ' 积分，抽完剩 ' + (cur - G0.TEN) + ' 积分（满星重复返还的积分另算）。\n十连至少 1 个 ' + TMIN + ' 及以上。确定要抽吗？')) return; doDraw(10, fail); };
     $('#petShow2').onchange = function (e) { setPetShow(e.target.checked); };
     document.querySelectorAll('[data-eqpet]').forEach(function (b) { b.onclick = function () { equipPet(b.dataset.eqpet, fail); }; });
     document.querySelectorAll('[data-xpuse]').forEach(function (b) { b.onclick = function () { var s = b.dataset.xpuse.split('|'); b.disabled = true; ensurePlayer().then(function () { return apiCall('exp_use', Object.assign({ item: s[0], pet: s[1] }, pauth())); }).then(function (j) { mergePlayer(j.player); var r = j.result || {}; toast('经验 +' + r.gain + (r.up ? ' · 升到 Lv.' + r.lv : '') + (r.evolved ? ' · 进化！' : '') + (r.wasted ? '（' + r.wasted + ' 经验因 90 级上限未生效）' : ''), true); renderPets(); }, function (e) { b.disabled = false; fail(e); }); }; });
@@ -3215,9 +3232,9 @@ function GomokuLogic() {
   function equipPet(id, fail) { ensurePlayer().then(function () { return apiCall('pet_equip', Object.assign({ pet: id }, pauth())); }).then(function (j) { mergePlayer(j.player); renderPets(); if (id && !PETSET.show) setPetShow(true); }, fail); }
   function doDraw(n, fail) {
     if (PG.busy) return; PG.busy = true; $('#petErr').textContent = '';
-    ensurePlayer().then(function () { return apiCall('pet_draw', Object.assign({ n: n }, pauth())); }).then(function (j) {
-      PG.busy = false; PG.last = j.results; mergePlayer(j.player); renderPets(); showDraw(j.results, false);
-    }, fail);
+    ensurePlayer().then(function () { return apiCall('pet_draw', Object.assign({ n: n, rid: drawRid(n) }, pauth())); }).then(function (j) {
+      PG.busy = false; (function () { var st = ridStore(); delete st[n]; ridSave(st); })(); PG.last = j.results; mergePlayer(j.player); renderPets(); showDraw(j.results, false);
+    }, function (e) { if (e && e.status >= 400 && e.status < 500 && e.status !== 409 && e.status !== 408 && e.status !== 429) { var st = ridStore(); delete st[n]; ridSave(st); } fail(e); });
   }
   function showDraw(res, instant) {
     var box = $('#gachaRes'); if (!box) return;
