@@ -464,6 +464,77 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
 .work .alt:hover{background:var(--line)}
 .work .alt:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.work .alt:active{transform:none}}
+
+/* v3: hero 3D stage */
+.hero { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); align-items: center; gap: var(--gr-space-xl) var(--gr-space-lg); }
+.hero-text { min-width: 0; }
+.hero-stage {
+  position: relative;
+  min-width: 0;
+  height: clamp(260px, 30vw, 380px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.75), rgba(255,255,255,0) 60%),
+    var(--card);
+  transition: background-color .4s var(--ease), border-color .4s var(--ease);
+}
+html[data-theme="dark"] .hero-stage {
+  background:
+    radial-gradient(110% 90% at 70% 15%, rgba(110,125,255,.20), rgba(110,125,255,0) 62%),
+    var(--card);
+}
+.hero-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.hero-stage.no-canvas::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 14px); opacity: .6; }
+.hero3d-toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--gr-fs-sm);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .12s var(--ease), box-shadow .2s var(--ease);
+}
+.hero3d-toggle[hidden] { display: none; }
+.hero3d-toggle:hover { border-color: var(--ink); box-shadow: var(--shadow); }
+.hero3d-toggle:active { transform: scale(.95); }
+.hero3d-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hero3d-toggle .ic { position: relative; width: 12px; height: 14px; flex: none; }
+.hero3d-toggle .ic::before, .hero3d-toggle .ic::after { content: ""; position: absolute; top: 1px; bottom: 1px; width: 4px; border-radius: 1px; background: currentColor; transition: all .2s var(--ease); }
+.hero3d-toggle .ic::before { left: 1px; }
+.hero3d-toggle .ic::after { right: 1px; }
+.hero3d-toggle[aria-pressed="true"] .ic::before { left: 2px; right: 2px; width: auto; top: 0; bottom: 0; border-radius: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.hero3d-toggle[aria-pressed="true"] .ic::after { opacity: 0; }
+@media (max-width: 60rem) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-stage { height: clamp(220px, 58vw, 340px); }
+}
+@media (max-width: 40rem) {
+  .hero { gap: var(--gr-space-md); }
+}
+@media (max-width: 40rem) {
+  .filter { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero3d-toggle:active { transform: none; }
+}
 </style>
 </head>
 <body>
@@ -478,9 +549,15 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
   </header>
 
   <main>
-    <section class="wrap intro">
-      <h1>做过的东西，都放在这里</h1>
-      <p>这里收着我已经上线、可以直接打开的网页项目，有学习工具、3D 交互，也有样例和小游戏。</p>
+    <section class="wrap intro hero">
+      <div class="hero-text">
+        <h1>做过的东西，都放在这里</h1>
+        <p>这里收着我已经上线、可以直接打开的网页项目：学习和记账的日常工具，3D 交互原型，还有商业样例和小游戏。</p>
+      </div>
+      <div class="hero-stage" id="hero-stage">
+        <canvas id="hero3d" role="img" aria-label="三维几何雕塑：线框多面体、半透明内核和细轨道环，仅作装饰，可暂停" data-mode="pending"></canvas>
+        <button class="hero3d-toggle" id="hero3d-toggle" type="button" aria-pressed="false" aria-label="暂停 3D 动画"><span class="ic" aria-hidden="true"></span><span class="t">暂停 3D</span></button>
+      </div>
     </section>
 
     <section class="wrap works" aria-labelledby="works-title">
@@ -490,9 +567,10 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
       <div class="controls">
         <div class="filters" role="toolbar" aria-label="按分类筛选">
           <button class="filter" type="button" data-filter="all" aria-pressed="true">全部 <span class="n"></span></button>
-          <button class="filter" type="button" data-filter="learn" aria-pressed="false">学习与工具 <span class="n"></span></button>
+          <button class="filter" type="button" data-filter="learn" aria-pressed="false">学习与效率 <span class="n"></span></button>
+          <button class="filter" type="button" data-filter="tool" aria-pressed="false">工具与应用 <span class="n"></span></button>
           <button class="filter" type="button" data-filter="3d" aria-pressed="false">3D 与交互 <span class="n"></span></button>
-          <button class="filter" type="button" data-filter="demo" aria-pressed="false">样例与小游戏 <span class="n"></span></button>
+          <button class="filter" type="button" data-filter="demo" aria-pressed="false">商业样例与游戏 <span class="n"></span></button>
         </div>
         <div class="search" role="search">
           <label class="sr-only" for="q">搜索项目</label>
@@ -504,19 +582,19 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
 
       <ul class="grid" id="works">
         <li class="work" data-cat="learn" data-keywords="韩语 korean topik 刷题 学习 汉字词">
-          <div class="meta"><span class="tag">学习与工具</span><span>01</span></div>
+          <div class="meta"><span class="tag">学习与效率</span><span>01</span></div>
           <h3><a href="https://macshi716.github.io/korean-site-zhcn/" target="_blank" rel="noopener noreferrer">中文韩语学习站 · 동행 Together</a></h3>
           <p>面向中文学习者的韩语练习站，含多模式刷题、汉字词根、3D 互动与 TOPIK 模考。</p>
           <div class="foot"><a class="alt" href="https://korean-site-zhcn.vercel.app/" target="_blank" rel="noopener noreferrer">Vercel 备用</a><span class="go">打开 ↗</span></div>
         </li>
         <li class="work" data-cat="learn" data-keywords="问答 faq 校园 庆南 kyungnam 三语 地图">
-          <div class="meta"><span class="tag">学习与工具</span><span>02</span></div>
+          <div class="meta"><span class="tag">学习与效率</span><span>02</span></div>
           <h3><a href="https://macshi716.github.io/kyungnam-faq-qa/" target="_blank" rel="noopener noreferrer">庆南大学院系问答机器人</a></h3>
           <p>支持中、韩、英三语的校园 FAQ 问答系统，带 3D 校园地图导航。</p>
           <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
         </li>
         <li class="work" data-cat="learn" data-keywords="专注 防沉迷 番茄钟 计时 打卡 focus 工具">
-          <div class="meta"><span class="tag">学习与工具</span><span>03</span></div>
+          <div class="meta"><span class="tag">学习与效率</span><span>03</span></div>
           <h3><a href="https://macshi716.github.io/anti-addiction-focus-web/" target="_blank" rel="noopener noreferrer">专注小工具</a></h3>
           <p>专注倒计时，记录切屏次数，可写防分心提示，每天打卡。纯本地运行，数据只存在当前浏览器里。</p>
           <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
@@ -540,22 +618,52 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
           <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
         </li>
         <li class="work" data-cat="demo" data-keywords="vectrel ai 官网 样例 工作流">
-          <div class="meta"><span class="tag">样例与小游戏</span><span>07</span></div>
+          <div class="meta"><span class="tag">商业样例与游戏</span><span>07</span></div>
           <h3><a href="https://vectrel-ai-sample.vercel.app/" target="_blank" rel="noopener noreferrer">Vectrel AI 样例站</a></h3>
           <p>面向产品与工程团队的 AI 工作流官网概念样例。</p>
           <div class="foot"><span class="host">vectrel-ai-sample.vercel.app</span><span class="go">打开 ↗</span></div>
         </li>
         <li class="work" data-cat="demo" data-keywords="aulmere 灯具 器物 店面 作品集 样例">
-          <div class="meta"><span class="tag">样例与小游戏</span><span>08</span></div>
+          <div class="meta"><span class="tag">商业样例与游戏</span><span>08</span></div>
           <h3><a href="https://aulmere-objects-sample.vercel.app/" target="_blank" rel="noopener noreferrer">Aulmere Objects</a></h3>
           <p>作品集概念样例：为一家虚构的建筑灯具与桌面器物工作室做的编辑风店面，没有真实商品和支付。</p>
           <div class="foot"><span class="host">aulmere-objects-sample.vercel.app</span><span class="go">打开 ↗</span></div>
         </li>
         <li class="work" data-cat="demo" data-keywords="五子棋 gomoku 游戏 小游戏 棋">
-          <div class="meta"><span class="tag">样例与小游戏</span><span>09</span></div>
+          <div class="meta"><span class="tag">商业样例与游戏</span><span>09</span></div>
           <h3><a href="./gomoku/">五子棋</a></h3>
           <p>保留站内原有网页五子棋入口，融入统一作品集。</p>
           <div class="foot"><span class="host">站内页面</span><span class="go">进入 →</span></div>
+        </li>
+        <li class="work" data-cat="tool" data-keywords="记账 预算 韩元 人民币 美元 汇率 留学 krw cny usd budget">
+          <div class="meta"><span class="tag">工具与应用</span><span>10</span></div>
+          <h3><a href="https://macshi716.github.io/kr-budget-tool/" target="_blank" rel="noopener noreferrer">留学多币种记账本</a></h3>
+          <p>记韩国留学的日常开销，支持韩元、人民币和美元，有月度预算、日历和图表。汇率可以自己改，不是实时汇率。数据只存在本机浏览器。</p>
+          <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="learn" data-keywords="报告 作业 双语 排版 中韩 docx markdown 字数 页数 预检 韩语 英文">
+          <div class="meta"><span class="tag">学习与效率</span><span>11</span></div>
+          <h3><a href="https://macshi716.github.io/bilingual-report-preflight/" target="_blank" rel="noopener noreferrer">课程报告与中韩双语排版预检</a></h3>
+          <p>粘贴中、韩、英文正文，实时统计字数和 A4 页数，检查中韩标点与排版，可在本地导出 .docx 和 Markdown。</p>
+          <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="tool" data-keywords="截图 拼图 长图 打码 马赛克 模糊 隐私 压缩 png jpg 本地">
+          <div class="meta"><span class="tag">工具与应用</span><span>12</span></div>
+          <h3><a href="https://screenshot-privacy-tool.vercel.app/" target="_blank" rel="noopener noreferrer">截图拼图与隐私打码</a></h3>
+          <p>多张截图竖向或横向拼成长图，框选后打马赛克或高斯模糊，再压缩导出 PNG 或 JPG。图片只在浏览器里处理，不上传。</p>
+          <div class="foot"><span class="host">screenshot-privacy-tool.vercel.app</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="tool" data-keywords="清单 出门 睡前 必带 pwa 勾选 习惯 checklist">
+          <div class="meta"><span class="tag">工具与应用</span><span>13</span></div>
+          <h3><a href="https://daily-checklist-pwa-malcoam.vercel.app/" target="_blank" rel="noopener noreferrer">出门必带与睡前准备清单</a></h3>
+          <p>出门前和睡前各一张清单，点一下就勾选，每天自动清空。可装成 PWA，数据只存在本机。</p>
+          <div class="foot"><span class="host">daily-checklist-pwa-malcoam.vercel.app</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="demo" data-keywords="fiverr 作品集 落地页 报价 估价 样例 portfolio landing 商业">
+          <div class="meta"><span class="tag">商业样例与游戏</span><span>14</span></div>
+          <h3><a href="https://fiverr-web-portfolio-hub.vercel.app/" target="_blank" rel="noopener noreferrer">Fiverr 商业样例作品集总览</a></h3>
+          <p>5 个在线的落地页演示，外加一个 80 / 100 / 200 美元三档套餐的报价估算器。支持日夜模式，页面为英文。</p>
+          <div class="foot"><span class="host">fiverr-web-portfolio-hub.vercel.app</span><span class="go">打开 ↗</span></div>
         </li>
       </ul>
       <p class="empty" id="empty" hidden>没有找到相关项目。<button type="button" id="reset">清空条件</button></p>
@@ -686,7 +794,13 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
     q.value = ""; select(btns[0], true); q.focus(); toast("已重置筛选条件");
   });
   render();
+
+  // 3D hero toggle feedback
+  document.addEventListener("hero3d:state", function (e) {
+    toast(e.detail.paused ? "已暂停 3D 动画" : "已继续 3D 动画");
+  });
 })();
 </script>
+<script src="assets/hero-3d.js" defer></script>
 </body>
 </html>
