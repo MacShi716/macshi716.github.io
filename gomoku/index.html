@@ -4,6 +4,29 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子棋专业版</title>
+<meta name="description" content="打开即玩的五子棋：直接和 AI 对弈，一键约朋友联机，每日签到养宠物。无需注册。">
+<meta name="theme-color" content="#dcb26a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="五子棋专业版">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="五子棋专业版：打开就能下，约朋友来一盘">
+<meta property="og:description" content="直接和 AI 对弈，也能一键约朋友联机。每日签到、养宠物，无需注册。">
+<meta property="og:url" content="https://macshi716.github.io/gomoku/">
+<meta property="og:image" content="https://macshi716.github.io/gomoku/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="五子棋专业版：棋盘与宠物">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="五子棋专业版：打开就能下，约朋友来一盘">
+<meta name="twitter:description" content="直接和 AI 对弈，也能一键约朋友联机。每日签到、养宠物，无需注册。">
+<meta name="twitter:image" content="https://macshi716.github.io/gomoku/og-image.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="五子棋">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="stylesheet" href="../golden-ratio.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23e6dcc8%22/%3E%3Ccircle cx=%2238%22 cy=%2238%22 r=%2222%22 fill=%22%2318181b%22/%3E%3Ccircle cx=%2264%22 cy=%2264%22 r=%2222%22 fill=%22%23fafafa%22 stroke=%22%23a1a1aa%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <style>
@@ -63,6 +86,10 @@ h1{font-size:22px;margin:0 0 2px;letter-spacing:0;font-weight:500}
 .toast.show{opacity:1}
 .chk{font-size:12px;color:var(--muted);margin-left:8px;white-space:normal;cursor:pointer}
 .chk input{vertical-align:-2px;margin:0 3px 0 0}
+.banner .bnmain{justify-content:center;flex-wrap:nowrap;margin-bottom:8px}
+.banner .bnmain .btn{flex:1 1 0;min-width:0;padding:9px 10px;white-space:nowrap}
+.invite-cta{display:block;width:100%;margin-top:10px;padding:10px 14px;font-size:16px;font-weight:600;text-align:center}
+.invite-cta small{display:block;margin-top:2px;font-size:12px;font-weight:400;opacity:.8}
 .banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:2px;padding:18px 24px;text-align:center;box-shadow:none;display:none;min-width:220px;max-width:calc(100% - 20px)}
 .banner .big{font-size:24px;font-weight:bold;margin-bottom:12px}
 .banner.show{display:block}
@@ -402,8 +429,11 @@ canvas#board, #board { aspect-ratio: auto; }
       <div class="banner" id="banner">
         <div class="big" id="bannerText"></div>
         <div class="sub" id="bannerSub"></div>
-        <div class="btns" style="justify-content:center">
+        <div class="btns bnmain">
           <button class="btn primary" id="bnNew">再来一局</button>
+          <button class="btn" id="bnShare">分享战绩</button>
+        </div>
+        <div class="btns" style="justify-content:center">
           <button class="btn" id="bnUndo">悔棋</button>
           <button class="btn" id="bnClose">看棋盘</button>
         </div>
@@ -416,6 +446,7 @@ canvas#board, #board { aspect-ratio: auto; }
     <div class="card">
       <h1>五子棋专业版</h1>
       <div class="sub" id="subTitle">15×15 · 黑先 · 五连即胜</div>
+      <button class="btn primary invite-cta" id="btnInviteFriend" type="button">👥 约朋友下一盘<small>生成邀请链接，发给好友点开就能对战</small></button>
     </div>
     <div class="grp" data-g="game"><span>对局设置</span><i></i><button type="button">收起</button></div>
     <div class="card">
@@ -1549,9 +1580,50 @@ function GomokuLogic() {
   }
 
   // ---- 流程 ----
-  function newGame() {
+  // ---- 人机对局自动存档：每步写入 localStorage，刷新/切走再回来可继续（存储不可用时静默降级） ----
+  var LS_SAVE = 'gomoku.aisave.v1';
+  function clearSave() { try { localStorage.removeItem(LS_SAVE); } catch (e) { } }
+  function autoSave() {
+    try {
+      if (settings.mode !== 'ai' || NET.ai || S.replay) return;
+      if (S.over || !S.history.length) { clearSave(); return; }
+      var t = S.aiT, tk = t && t.gid && !t.reported ? { gid: t.gid, diff: t.diff, color: t.color, rule: t.rule, tainted: !!t.tainted } : null;
+      saveJSON(LS_SAVE, { v: 1, gid: S.gameId, start: S.start, side: settings.side, diff: settings.difficulty, rule: S.rule,
+        undos: S.undos, hardUsed: !!S.hardUsed, hardUndos: S.hardUndos, tk: tk,
+        moves: S.history.map(function (m) { return [m.r, m.c]; }), t: Date.now() });
+    } catch (e) { /* 存档失败不影响对局 */ }
+  }
+  function restoreSave() {
+    try {
+      if (settings.mode !== 'ai' || NET.ai) return false;
+      var d = loadJSON(LS_SAVE, null);
+      if (!d || d.v !== 1 || !Array.isArray(d.moves) || !d.moves.length || d.moves.length >= N * N || !d.gid) { if (d) clearSave(); return false; }
+      if (['black', 'white'].indexOf(d.side) < 0 || [1, 2, 3].indexOf(+d.diff) < 0 || ['free', 'renju'].indexOf(d.rule) < 0) { clearSave(); return false; }
+      var b = G.newBoard(), hist = [], p = 'X', ren = d.rule === 'renju';
+      for (var i = 0; i < d.moves.length; i++) {
+        var m = d.moves[i], r = m && m[0], c = m && m[1];
+        if (!(r >= 0 && r < N && c >= 0 && c < N) || r !== Math.floor(r) || c !== Math.floor(c) || b[r][c] !== G.EMPTY) { clearSave(); return false; }
+        b[r][c] = p; hist.push({ p: p, r: r, c: c });
+        if (G.findWinLine(b, r, c, ren) || G.isFull(b)) { clearSave(); return false; }   // 存档里的局面已经分出胜负：不恢复
+        p = G.other(p);
+      }
+      cancelAI();
+      settings.side = d.side; settings.rule = d.rule; saveSettings();
+      S.board = b; S.history = hist; S.redo = []; S.cur = p; S.over = false; S.winner = null; S.winCells = null;
+      S.lastMove = [hist[hist.length - 1].r, hist[hist.length - 1].c]; S.start = +d.start || Date.now(); S.end = null; S.saved = false; S.aiInfo = null;
+      S.gameId = String(d.gid).slice(0, 40); S.undos = +d.undos || 0; S.ends = 0; S.rule = d.rule; S.hardUsed = !!d.hardUsed; S.hardUndos = +d.hardUndos || 0;
+      S.fbCache = null; S.cursor = [7, 7]; S.aiResText = ''; S.pend = null;
+      S.aiT = d.tk && d.tk.gid ? { gid: String(d.tk.gid), diff: +d.tk.diff, color: d.tk.color === 'O' ? 'O' : 'X', rule: d.tk.rule === 'renju' ? 'renju' : 'free', tainted: !!d.tk.tainted } : null;
+      hideBanner(); updateAll();
+      toast('已恢复上次未下完的棋局');
+      maybeAI();
+      return true;
+    } catch (e) { clearSave(); return false; }
+  }
+  function newGame(keepSave) {
     cancelAI();
     saveUnfinished();
+    if (keepSave !== true) clearSave();
     S.board = G.newBoard(); S.cur = 'X'; S.history = []; S.redo = []; S.over = false; S.winner = null;
     S.winCells = null; S.lastMove = null; S.start = Date.now(); S.end = null; S.saved = false; S.aiInfo = null;
     S.gameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); S.undos = 0; S.ends = 0;
@@ -1575,6 +1647,7 @@ function GomokuLogic() {
     else if (G.isFull(S.board)) endGame(null);
     else S.cur = G.other(p);
     updateAll();
+    autoSave();
     if (!S.over && !fromRedo) maybeAI();
     return true;
   }
@@ -1661,6 +1734,7 @@ function GomokuLogic() {
     S.lastMove = last ? [last.r, last.c] : null;
     S.aiInfo = null;
     updateAll();
+    autoSave();
     maybeAI();
   }
   function redoOne() { var m = S.redo.pop(); S.cur = m.p; place(m.r, m.c, true); }
@@ -1691,7 +1765,7 @@ function GomokuLogic() {
     newGame();
   }
   function setSide(v) { if (v === settings.side) return; if (!confirmRestart()) return; settings.side = v; saveSettings(); newGame(); }
-  function setDifficulty(v) { if (S.aiT && +v !== S.aiT.diff) S.aiT.tainted = true; settings.difficulty = +v; saveSettings(); updateAll(); }
+  function setDifficulty(v) { if (S.aiT && +v !== S.aiT.diff) S.aiT.tainted = true; settings.difficulty = +v; saveSettings(); updateAll(); autoSave(); }
   function setRule(v) { if (v === settings.rule) return; if (!confirmRestart()) return; settings.rule = v; saveSettings(); newGame(); }
   function setShowFb(v) { settings.showFb = !!v; saveSettings(); updateAll(); }
 
@@ -1974,6 +2048,35 @@ function GomokuLogic() {
   $('#chkFb').addEventListener('change', function (e) { setShowFb(e.target.checked); });
   $('#btnNew').onclick = onNewClick; $('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo; $('#btnStats').onclick = openStats;
   $('#bnNew').onclick = onNewClick; $('#bnUndo').onclick = undo; $('#bnClose').onclick = hideBanner;
+  // 分享战绩：优先系统分享面板，否则复制文字 + 链接
+  function shareText() {
+    var n = S.history.length, opp = aiOn() ? 'AI（' + DIFF[curDiff()] + '）' : '好友', t;
+    if (S.winner === null) t = n + ' 手战平' + opp;
+    else if (aiOn()) t = S.winner === humanColor() ? n + ' 手击败' + opp : n + ' 手惜败给' + opp;
+    else if (isOnline() && NET.myColor) t = S.winner === NET.myColor ? n + ' 手赢下一盘联机对局' : n + ' 手惜败一盘联机对局';
+    else t = n + ' 手下完一盘，' + colorName(S.winner) + '获胜';
+    return '我在五子棋专业版' + t + '，来和我下一盘？';
+  }
+  function shareResult() {
+    var url = location.origin + location.pathname, text = shareText();
+    if (navigator.share) { navigator.share({ title: '五子棋专业版', text: text, url: url }).catch(function () { }); return; }
+    var all = text + ' ' + url, done = function () { toast('战绩已复制，粘贴发给好友就行'); };
+    var fallback = function () {
+      try { var ta = document.createElement('textarea'); ta.value = all; ta.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); if (ok) done(); else toast(all); } catch (e) { toast(all); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(all).then(done, fallback); else fallback();
+  }
+  $('#bnShare').onclick = shareResult;
+  // 首屏“约朋友下一盘”：切到联机并直接创建房间，邀请链接在联机面板里复制/分享
+  $('#btnInviteFriend').onclick = function () {
+    if (inRoom()) { toast('你已经在房间里：点“复制邀请链接”发给好友'); }
+    else {
+      if (NET.ai) { saveUnfinished(); S.gameId = null; NET.ai = null; mmCancel(); }
+      if (settings.mode !== 'online') { setMode('online'); if (settings.mode !== 'online') return; }
+      createRoom({});
+    }
+    try { $('#onlineCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+  };
   // 点击按钮后移除焦点，避免空格/回车重复触发按钮
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b) b.blur(); });
 
@@ -2838,7 +2941,7 @@ function GomokuLogic() {
     if (MM.enabled !== true || settings.mode === 'pvp') return;
     var gid = S.gameId, t = S.aiT = { diff: curDiff(), color: humanColor(), rule: S.rule, tainted: false };
     ensurePlayer().then(function () { return apiCall('ai_start', Object.assign({ diff: t.diff, color: t.color, rule: t.rule }, pauth())); })
-      .then(function (j) { if (S.aiT !== t) return; t.gid = j.gid; if (t.endWanted) aiReport(); }, function () { if (S.aiT === t) S.aiT = null; });
+      .then(function (j) { if (S.aiT !== t) return; t.gid = j.gid; autoSave(); if (t.endWanted) aiReport(); }, function () { if (S.aiT === t) S.aiT = null; });
   }
   // 人机计分局悔棋：报给服务器记在票据上（结算以服务器记录为准）；票据还没拿到时先标记，结算时一起报
   function aiUndoReport() {
@@ -3642,7 +3745,7 @@ function GomokuLogic() {
   setInterval(updateTimer, 500);
   resize();
   if (qparam('room')) { settings.mode = 'online'; saveSettings(); }
-  newGame();
+  if (!restoreSave()) newGame(!!qparam('room'));
   checkService(); acctBoot();
   if (settings.mode === 'online') {
     var hs = ssGet('gomoku.online.host');
