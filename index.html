@@ -23,7 +23,7 @@
   --card: #ffffff;
   --ink: #18181b;
   --muted: #52525b;
-  --faint: #71717a;
+  --faint: #5f5f68;
   --line: #e4e4e7;
   --line-strong: #c4c4cc;
   --chip: #ffffff;
@@ -203,7 +203,7 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
 .filter:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .filter .n { font-variant-numeric: tabular-nums; color: var(--faint); }
 .filter[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
-.filter[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+.filter[aria-pressed="true"] .n { color: inherit; }
 
 .grid {
   display: grid;
@@ -224,7 +224,13 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
   border-radius: 6px;
   transition: border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease), background-color .4s var(--ease);
 }
-.work:hover { border-color: var(--line-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
+.work:hover { border-color: var(--line-strong); box-shadow: var(--shadow); transform: translateY(-3px); }
+.work:active { transform: translateY(-1px) scale(.985); box-shadow: none; transition-duration: .09s; }
+.work.enter { animation: card-in .38s var(--ease) both; animation-delay: calc(var(--i, 0) * 28ms); }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
 .work:focus-within { border-color: var(--line-strong); }
 .work[hidden] { display: none; }
 .work .meta {
@@ -276,7 +282,8 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
 }
 .work .host { overflow-wrap: anywhere; }
 .work .go { color: var(--ink); white-space: nowrap; transition: transform .25s var(--ease); }
-.work:hover .go { transform: translateX(3px); }
+.work:hover .go { transform: translate(3px, -1px); }
+.work:active .go { transform: translate(5px, -2px); }
 .work .alt {
   position: relative;
   z-index: 1;
@@ -312,7 +319,144 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
   .work .foot { margin-top: var(--gr-space-md); }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  .work:hover, .work:active, .work:hover .go, .work:active .go, .toast, .toast.show { transform: none !important; }
+  .theme-switch:active .knob { scale: 1 !important; }
+}
+
+/* Search + controls */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gr-space-sm) var(--gr-space-md);
+  margin-bottom: var(--gr-space-lg);
+}
+.works-head { margin-bottom: var(--gr-space-md); }
+.search {
+  position: relative;
+  flex: 0 1 18rem;
+  min-width: 0;
+}
+.search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 38px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--gr-fs-sm);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color .2s, background-color .4s var(--ease);
+}
+.search input::placeholder { color: var(--faint); opacity: 1; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.search .clear {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.search .clear:hover { color: var(--ink); background: var(--tag); }
+.search .clear:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.search .clear[hidden] { display: none; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.empty {
+  margin: 0;
+  padding: var(--gr-space-xl) var(--gr-space-md);
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  text-align: center;
+}
+.empty[hidden] { display: none; }
+.empty button {
+  margin-left: .4em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.empty button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 40rem) {
+  .controls { flex-direction: column; align-items: stretch; }
+  .search { flex: none; order: -1; }
+}
+
+/* Live hit count */
+.hits {
+  margin: calc(var(--gr-space-sm) * -1) 0 var(--gr-space-md);
+  color: var(--faint);
+  font-size: var(--gr-fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+.hits b { color: var(--ink); font-weight: 600; }
+
+/* Theme switch micro-motion */
+.theme-switch .knob { scale: 1; transition: transform .5s var(--ease), scale .2s var(--ease), background .45s var(--ease), box-shadow .45s var(--ease); }
+.theme-switch:active .knob { scale: .9; }
+.site-head, .site-foot, .work .foot, .filter, .tag, .search input, .empty { transition-property: background-color, border-color, color, box-shadow, transform; transition-duration: .4s; transition-timing-function: var(--ease); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: 0 auto;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--gr-fs-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .35);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity .25s var(--ease), transform .3s var(--ease), visibility 0s linear .3s;
+}
+.toast.show {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity .2s var(--ease), transform .3s var(--ease), visibility 0s;
 }
 </style>
 </head>
@@ -336,55 +480,83 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
     <section class="wrap works" aria-labelledby="works-title">
       <div class="works-head">
         <h2 id="works-title">公开作品与项目集</h2>
+      </div>
+      <div class="controls">
         <div class="filters" role="toolbar" aria-label="按分类筛选">
           <button class="filter" type="button" data-filter="all" aria-pressed="true">全部 <span class="n"></span></button>
-          <button class="filter" type="button" data-filter="learn" aria-pressed="false">学习与问答 <span class="n"></span></button>
+          <button class="filter" type="button" data-filter="learn" aria-pressed="false">学习与工具 <span class="n"></span></button>
           <button class="filter" type="button" data-filter="3d" aria-pressed="false">3D 与交互 <span class="n"></span></button>
           <button class="filter" type="button" data-filter="demo" aria-pressed="false">样例与小游戏 <span class="n"></span></button>
         </div>
+        <div class="search" role="search">
+          <label class="sr-only" for="q">搜索项目</label>
+          <input id="q" type="search" placeholder="搜索标题、简介或关键词" autocomplete="off" spellcheck="false" aria-describedby="result-status">
+          <button class="clear" type="button" aria-label="清空搜索" hidden>×</button>
+        </div>
       </div>
+      <p class="hits" id="result-status" aria-live="polite" aria-atomic="true"></p>
 
       <ul class="grid" id="works">
-        <li class="work" data-cat="learn">
-          <div class="meta"><span class="tag">学习与问答</span><span>01</span></div>
+        <li class="work" data-cat="learn" data-keywords="韩语 korean topik 刷题 学习 汉字词">
+          <div class="meta"><span class="tag">学习与工具</span><span>01</span></div>
           <h3><a href="https://macshi716.github.io/korean-site-zhcn/" target="_blank" rel="noopener noreferrer">中文韩语学习站 · 동행 Together</a></h3>
           <p>面向中文学习者的韩语练习站，含多模式刷题、汉字词根、3D 互动与 TOPIK 模考。</p>
           <div class="foot"><a class="alt" href="https://korean-site-zhcn.vercel.app/" target="_blank" rel="noopener noreferrer">Vercel 备用</a><span class="go">打开 ↗</span></div>
         </li>
-        <li class="work" data-cat="learn">
-          <div class="meta"><span class="tag">学习与问答</span><span>02</span></div>
+        <li class="work" data-cat="learn" data-keywords="问答 faq 校园 庆南 kyungnam 三语 地图">
+          <div class="meta"><span class="tag">学习与工具</span><span>02</span></div>
           <h3><a href="https://macshi716.github.io/kyungnam-faq-qa/" target="_blank" rel="noopener noreferrer">庆南大学院系问答机器人</a></h3>
           <p>支持中、韩、英三语的校园 FAQ 问答系统，带 3D 校园地图导航。</p>
           <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
         </li>
-        <li class="work" data-cat="3d">
-          <div class="meta"><span class="tag">3D 与交互</span><span>03</span></div>
+        <li class="work" data-cat="learn" data-keywords="专注 防沉迷 番茄钟 计时 打卡 focus 工具">
+          <div class="meta"><span class="tag">学习与工具</span><span>03</span></div>
+          <h3><a href="https://macshi716.github.io/anti-addiction-focus-web/" target="_blank" rel="noopener noreferrer">专注小工具</a></h3>
+          <p>专注倒计时，记录切屏次数，可写防分心提示，每天打卡。纯本地运行，数据只存在当前浏览器里。</p>
+          <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="3d" data-keywords="3d 系统 架构 规格 地图">
+          <div class="meta"><span class="tag">3D 与交互</span><span>04</span></div>
           <h3><a href="https://core-system-spec-3d.vercel.app/" target="_blank" rel="noopener noreferrer">底层系统 · 3D 规格地图</a></h3>
           <p>交互式 3D 系统架构与规格说明地图，用于浏览模块结构与边界。</p>
           <div class="foot"><span class="host">core-system-spec-3d.vercel.app</span><span class="go">打开 ↗</span></div>
         </li>
-        <li class="work" data-cat="3d">
-          <div class="meta"><span class="tag">3D 与交互</span><span>04</span></div>
+        <li class="work" data-cat="3d" data-keywords="相机 camera 取景 定帧 原型">
+          <div class="meta"><span class="tag">3D 与交互</span><span>05</span></div>
           <h3><a href="https://macshi716.github.io/seen-camera-prototype/" target="_blank" rel="noopener noreferrer">所见相机 · 人眼校准与定帧原型</a></h3>
           <p>围绕「预览定住那一帧即成片」思路制作的相机取景与人眼校准原型。</p>
           <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
         </li>
-        <li class="work" data-cat="demo">
-          <div class="meta"><span class="tag">样例与小游戏</span><span>05</span></div>
+        <li class="work" data-cat="3d" data-keywords="镜像 mirror 同步 设备 3d 原型">
+          <div class="meta"><span class="tag">3D 与交互</span><span>06</span></div>
+          <h3><a href="https://macshi716.github.io/mirror-system-demo/" target="_blank" rel="noopener noreferrer">纯粹镜像系统 · 概念交互原型</a></h3>
+          <p>演示在镜子里操作、同步到现实和不同设备的概念原型。只是交互演示，不控制真实硬件。</p>
+          <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="demo" data-keywords="vectrel ai 官网 样例 工作流">
+          <div class="meta"><span class="tag">样例与小游戏</span><span>07</span></div>
           <h3><a href="https://vectrel-ai-sample.vercel.app/" target="_blank" rel="noopener noreferrer">Vectrel AI 样例站</a></h3>
           <p>面向产品与工程团队的 AI 工作流官网概念样例。</p>
           <div class="foot"><span class="host">vectrel-ai-sample.vercel.app</span><span class="go">打开 ↗</span></div>
         </li>
-        <li class="work" data-cat="demo">
-          <div class="meta"><span class="tag">样例与小游戏</span><span>06</span></div>
+        <li class="work" data-cat="demo" data-keywords="aulmere 灯具 器物 店面 作品集 样例">
+          <div class="meta"><span class="tag">样例与小游戏</span><span>08</span></div>
+          <h3><a href="https://aulmere-objects-sample.vercel.app/" target="_blank" rel="noopener noreferrer">Aulmere Objects</a></h3>
+          <p>作品集概念样例：为一家虚构的建筑灯具与桌面器物工作室做的编辑风店面，没有真实商品和支付。</p>
+          <div class="foot"><span class="host">aulmere-objects-sample.vercel.app</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="demo" data-keywords="五子棋 gomoku 游戏 小游戏 棋">
+          <div class="meta"><span class="tag">样例与小游戏</span><span>09</span></div>
           <h3><a href="./gomoku/">五子棋</a></h3>
           <p>保留站内原有网页五子棋入口，融入统一作品集。</p>
           <div class="foot"><span class="host">站内页面</span><span class="go">进入 →</span></div>
         </li>
       </ul>
-      <p class="empty" id="empty" hidden>这个分类下暂时没有项目。</p>
+      <p class="empty" id="empty" hidden>没有找到相关项目。<button type="button" id="reset">清空条件</button></p>
     </section>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <footer class="wrap site-foot">MacShi716 · 个人静态小站</footer>
 
@@ -392,7 +564,6 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
 (function () {
   var root = document.documentElement;
 
-  // Dot-matrix icons
   document.querySelectorAll("svg[data-dots]").forEach(function (svg) {
     var ns = "http://www.w3.org/2000/svg";
     svg.getAttribute("data-dots").split(",").forEach(function (row, y) {
@@ -414,8 +585,17 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
     if (save) { try { localStorage.setItem("theme", t); } catch (e) {} }
   }
   apply(root.dataset.theme === "dark" ? "dark" : "light", false);
+  var toastEl = document.getElementById("toast"), toastTimer = 0;
+  function toast(msg) {
+    clearTimeout(toastTimer);
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+  }
   sw.addEventListener("click", function () {
-    apply(root.dataset.theme === "dark" ? "light" : "dark", true);
+    var t = root.dataset.theme === "dark" ? "light" : "dark";
+    apply(t, true);
+    toast(t === "dark" ? "已切换到夜间模式" : "已切换到日间模式");
   });
   if (window.matchMedia) {
     var mq = matchMedia("(prefers-color-scheme: dark)");
@@ -427,23 +607,58 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
     if (mq.addEventListener) mq.addEventListener("change", onChange);
   }
 
-  // Filters
+  // Filters + search
   var items = Array.prototype.slice.call(document.querySelectorAll(".work"));
   var btns = Array.prototype.slice.call(document.querySelectorAll(".filter"));
   var empty = document.getElementById("empty");
+  var status = document.getElementById("result-status");
+  var q = document.getElementById("q");
+  var clear = document.querySelector(".search .clear");
+  var cat = "all";
+  items.forEach(function (i) {
+    i._text = (i.querySelector("h3").textContent + " " + i.querySelector("p").textContent + " " +
+      i.querySelector(".tag").textContent + " " + (i.dataset.keywords || "")).toLowerCase();
+  });
   btns.forEach(function (b) {
     var f = b.dataset.filter;
     b.querySelector(".n").textContent = f === "all" ? items.length : items.filter(function (i) { return i.dataset.cat === f; }).length;
   });
-  function select(btn) {
-    var f = btn.dataset.filter, shown = 0;
-    btns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+  function render() {
+    var terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = [];
     items.forEach(function (i) {
-      var on = f === "all" || i.dataset.cat === f;
+      var on = (cat === "all" || i.dataset.cat === cat) &&
+        terms.every(function (t) { return i._text.indexOf(t) !== -1; });
       i.hidden = !on;
-      if (on) shown++;
+      if (on) shown.push(i);
     });
-    empty.hidden = shown > 0;
+    var key = shown.map(function (i) { return items.indexOf(i); }).join(",");
+    if (lastKey !== null && key !== lastKey) {
+      shown.forEach(function (i, n) {
+        i.classList.remove("enter");
+        void i.offsetWidth;
+        i.style.setProperty("--i", Math.min(n, 8));
+        i.classList.add("enter");
+      });
+    }
+    lastKey = key;
+    clear.hidden = !q.value;
+    empty.hidden = shown.length > 0;
+    status.innerHTML = "显示 <b>" + shown.length + "</b> / " + items.length + " 个项目";
+  }
+  var lastKey = null;
+  items.forEach(function (i) {
+    i.addEventListener("animationend", function () { i.classList.remove("enter"); });
+  });
+  function select(btn, quiet) {
+    var changed = cat !== btn.dataset.filter;
+    cat = btn.dataset.filter;
+    btns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    render();
+    if (!quiet && changed) {
+      var n = items.filter(function (i) { return !i.hidden; }).length;
+      toast((cat === "all" ? "全部项目" : btn.firstChild.textContent.trim()) + " · " + n + " 个");
+    }
   }
   btns.forEach(function (b, idx) {
     b.addEventListener("click", function () { select(b); });
@@ -456,6 +671,15 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
       n.focus(); select(n);
     });
   });
+  q.addEventListener("input", render);
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && q.value) { e.preventDefault(); q.value = ""; render(); toast("已清空搜索"); }
+  });
+  clear.addEventListener("click", function () { q.value = ""; render(); q.focus(); toast("已清空搜索"); });
+  document.getElementById("reset").addEventListener("click", function () {
+    q.value = ""; select(btns[0], true); q.focus(); toast("已重置筛选条件");
+  });
+  render();
 })();
 </script>
 </body>
