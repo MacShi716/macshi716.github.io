@@ -458,6 +458,11 @@ html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
   transform: none;
   transition: opacity .2s var(--ease), transform .3s var(--ease), visibility 0s;
 }
+/* QA 2026-12-12 feedback: larger tap target for backup link */
+.work .alt{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;margin:-12px -10px;border-radius:6px;transition:color .2s var(--ease),background-color .2s var(--ease),transform .1s}
+.work .alt:hover{background:var(--line)}
+.work .alt:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.work .alt:active{transform:none}}
 </style>
 </head>
 <body>

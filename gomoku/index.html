@@ -358,6 +358,24 @@ body.focus.fchat .fbar{position:fixed;top:0;left:0;right:0;z-index:30;background
 h1 { font-size: var(--gr-fs-lg); line-height: var(--gr-lh-tight); }
 .card { padding: var(--gr-space-sm) var(--gr-space-md); }
 canvas#board, #board { aspect-ratio: auto; }
+/* QA 2026-12-12 feedback: hover/press/focus + touch targets */
+.seg button{transition:background-color .15s,color .15s,transform .1s}
+.seg button:hover:not(.on){background:var(--fill)}
+.seg button.on:hover{background:#27272a}
+.seg button:active{transform:scale(.97)}
+.btn{transition:background-color .15s,border-color .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn:active:not(:disabled){transform:scale(.97);background:var(--line)}
+.btn.primary:active:not(:disabled){background:#3f3f46}
+.chk input{width:24px;height:24px;vertical-align:-7px;accent-color:var(--ink);cursor:pointer}
+.chk:hover input{filter:brightness(.9)}
+.app select{min-height:32px;border:1px solid var(--line-strong);border-radius:2px;background:#fff;padding:0 6px;cursor:pointer;transition:border-color .15s}
+.app select:hover{border-color:var(--ink)}
+.side>.grp>button{min-width:44px;min-height:44px;margin:-12px 0;padding:0 8px;transition:background-color .15s,transform .1s}
+.side>.grp>button:active{transform:scale(.95);background:rgba(0,0,0,.1)}
+.seg button:focus-visible,.btn:focus-visible,.chk input:focus-visible,.app select:focus-visible,.side>.grp>button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.btn:disabled:hover{cursor:default}
+@media (prefers-reduced-motion:reduce){.seg button,.btn,.app select,.side>.grp>button{transition:none}.seg button:active,.btn:active:not(:disabled),.side>.grp>button:active{transform:none}}
 </style>
 </head>
 <body>
