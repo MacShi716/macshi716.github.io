@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MacShi716</title>
+<title>MacShi716 · 公开作品与项目集</title>
+<meta name="description" content="MacShi716 的个人静态小站，收录已上线的公开作品与项目。">
 <link rel="stylesheet" href="golden-ratio.css">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") {
+    t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.dataset.theme = t;
+})();
+</script>
 <style>
 :root {
   color-scheme: light;
@@ -12,9 +23,33 @@
   --card: #ffffff;
   --ink: #18181b;
   --muted: #52525b;
+  --faint: #71717a;
   --line: #e4e4e7;
-  --accent: #18181b;
+  --line-strong: #c4c4cc;
+  --chip: #ffffff;
+  --chip-on: #18181b;
+  --chip-on-ink: #fafafa;
+  --tag: #f4f4f5;
+  --shadow: 0 1px 2px rgba(24, 24, 27, .04), 0 8px 24px -12px rgba(24, 24, 27, .12);
   --board: #e6dcc8;
+  --board-line: #3f382e;
+  --ease: cubic-bezier(.22, .8, .24, 1);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0c0e;
+  --card: #151518;
+  --ink: #f4f4f5;
+  --muted: #b4b4bc;
+  --faint: #8e8e98;
+  --line: #27272c;
+  --line-strong: #45454d;
+  --chip: #151518;
+  --chip-on: #f4f4f5;
+  --chip-on-ink: #0c0c0e;
+  --tag: #1f1f23;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 28px -14px rgba(0, 0, 0, .7);
+  --board: #b9ab8f;
   --board-line: #3f382e;
 }
 html, body {
@@ -27,19 +62,35 @@ html, body {
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
+  transition: background-color .4s var(--ease), color .4s var(--ease);
 }
-.page {
+.wrap {
   box-sizing: border-box;
-  max-width: var(--gr-content);
+  max-width: var(--gr-content-wide);
   margin: 0 auto;
-  padding: var(--gr-space-2xl) var(--gr-space-md);
-  display: grid;
-  grid-template-columns: 1.618fr 1fr;
-  gap: var(--gr-space-xl);
+  padding: 0 var(--gr-space-lg);
+}
+
+/* Header */
+.site-head {
+  display: flex;
   align-items: center;
-  align-content: center;
-  min-height: 100vh;
-  min-height: 100dvh;
+  justify-content: space-between;
+  gap: var(--gr-space-md);
+  padding-top: var(--gr-space-lg);
+  padding-bottom: var(--gr-space-lg);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  margin: 0;
+  font-size: var(--gr-fs-md);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: var(--gr-lh-tight);
+}
+.intro {
+  padding-top: var(--gr-space-2xl);
+  padding-bottom: var(--gr-space-xl);
 }
 .intro h1 {
   margin: 0;
@@ -50,75 +101,215 @@ html, body {
 }
 .intro p {
   margin: var(--gr-space-sm) 0 0;
+  max-width: 34em;
   color: var(--muted);
-  font-size: var(--gr-fs-sm);
-  line-height: var(--gr-lh-body);
+  font-size: var(--gr-fs-base);
+  line-height: var(--gr-lh-loose);
 }
-.card {
-  display: block;
+
+/* Day/night capsule switch */
+.theme-switch {
+  --w: 76px;
+  --h: 40px;
+  --pad: 4px;
+  --knob: 32px;
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #ececee, #f8f8f9);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, .10), inset 0 -1px 0 rgba(255, 255, 255, .9), 0 1px 0 rgba(255, 255, 255, .8);
+  transition: background .45s var(--ease), box-shadow .45s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.theme-switch .knob {
+  position: absolute;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  transform: translateX(calc(var(--w) - var(--knob) - var(--pad) * 2));
+  background: linear-gradient(160deg, #ffffff 30%, #fff1d6);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .14), 0 0 0 1px rgba(255, 255, 255, .9) inset, 2px -2px 0 -1px #ffb347 inset, 0 0 14px rgba(255, 170, 60, .45);
+  transition: transform .5s var(--ease), background .45s var(--ease), box-shadow .45s var(--ease);
+}
+.theme-switch svg { position: absolute; width: 20px; height: 20px; transition: opacity .35s var(--ease), transform .5s var(--ease); }
+.theme-switch .sun { fill: #3a3a40; opacity: 1; }
+.theme-switch .moon { fill: #f5f7ff; opacity: 0; transform: rotate(-40deg) scale(.6); }
+html[data-theme="dark"] .theme-switch {
+  background: linear-gradient(180deg, #050506, #111114);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .8), 0 0 0 1px #222227;
+}
+html[data-theme="dark"] .theme-switch .knob {
+  transform: translateX(0);
+  background: linear-gradient(160deg, rgba(190, 195, 230, .42), rgba(90, 95, 140, .28));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .22) inset, -2px 2px 0 -1px #7f8cff inset, -4px 0 14px rgba(110, 125, 255, .55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+html[data-theme="dark"] .theme-switch .sun { opacity: 0; transform: rotate(40deg) scale(.6); }
+html[data-theme="dark"] .theme-switch .moon { opacity: 1; transform: none; }
+
+/* Works */
+.works { padding-bottom: var(--gr-space-2xl); }
+.works-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gr-space-sm) var(--gr-space-lg);
+  margin-bottom: var(--gr-space-lg);
+}
+.works-head h2 {
+  margin: 0;
+  font-size: var(--gr-fs-lg);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: var(--gr-lh-tight);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gr-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.filter {
+  font: inherit;
+  font-size: var(--gr-fs-sm);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.filter:hover { border-color: var(--line-strong); color: var(--ink); }
+.filter:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.filter .n { font-variant-numeric: tabular-nums; color: var(--faint); }
+.filter[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: var(--chip-on); }
+.filter[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gr-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--gr-space-lg);
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: var(--gr-space-md);
-  color: inherit;
-  text-decoration: none;
+  border-radius: 6px;
+  transition: border-color .25s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease), background-color .4s var(--ease);
 }
-.card:hover {
-  border-color: #d4d4d8;
+.work:hover { border-color: var(--line-strong); box-shadow: var(--shadow); transform: translateY(-2px); }
+.work:focus-within { border-color: var(--line-strong); }
+.work[hidden] { display: none; }
+.work .meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gr-space-sm);
+  margin-bottom: var(--gr-space-md);
+  font-size: var(--gr-fs-xs);
+  color: var(--faint);
+  letter-spacing: .02em;
 }
-.card:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
+.tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--tag);
+  color: var(--muted);
+  font-size: var(--gr-fs-xs);
 }
-.card .media {
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  border-radius: 1px;
-  background: var(--board);
-  box-shadow: inset 0 0 0 1px rgba(63, 56, 46, .16);
-  margin-bottom: var(--gr-space-sm);
-  position: relative;
-  overflow: hidden;
-}
-.card .media::before,
-.card .media::after {
-  content: "";
-  position: absolute;
-  inset: 11%;
-}
-.card .media::before {
-  background-image:
-    repeating-linear-gradient(to right, var(--board-line) 0 1px, transparent 1px calc(100% / 14)),
-    repeating-linear-gradient(to bottom, var(--board-line) 0 1px, transparent 1px calc(100% / 14));
-}
-.card .media::after {
-  background:
-    radial-gradient(circle at 35.71% 35.71%, #1a1a1a 0 4.6%, transparent 4.85%),
-    radial-gradient(circle at 64.29% 64.29%, #fafafa 0 4.2%, #d4d4d8 4.55%, transparent 4.85%);
-}
-.card h2 {
+.work h3 {
   margin: 0;
   font-size: var(--gr-fs-md);
   font-weight: 500;
   line-height: var(--gr-lh-tight);
-  color: var(--ink);
+  letter-spacing: -0.01em;
 }
-.card p {
+.work h3 a { color: inherit; text-decoration: none; }
+.work h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.work h3 a:focus-visible { outline: none; }
+.work:has(h3 a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+.work p {
   margin: var(--gr-space-xs) 0 0;
   color: var(--muted);
   font-size: var(--gr-fs-sm);
-  line-height: var(--gr-lh-body);
+  line-height: var(--gr-lh-loose);
+  flex: 1 1 auto;
+}
+.work .foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gr-space-xs) var(--gr-space-md);
+  margin-top: var(--gr-space-lg);
+  padding-top: var(--gr-space-sm);
+  border-top: 1px solid var(--line);
+  font-size: var(--gr-fs-xs);
+  color: var(--faint);
+}
+.work .host { overflow-wrap: anywhere; }
+.work .go { color: var(--ink); white-space: nowrap; transition: transform .25s var(--ease); }
+.work:hover .go { transform: translateX(3px); }
+.work .alt {
+  position: relative;
+  z-index: 1;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+.work .alt:hover { color: var(--ink); }
+.work .alt:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.empty { color: var(--muted); font-size: var(--gr-fs-sm); }
+
+.site-foot {
+  padding-top: var(--gr-space-md);
+  padding-bottom: var(--gr-space-xl);
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: var(--gr-fs-xs);
+}
+
+@media (max-width: 60rem) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 40rem) {
-  .page {
-    grid-template-columns: 1fr;
-    align-items: stretch;
-    align-content: start;
-    gap: var(--gr-space-lg);
-    padding: var(--gr-space-xl) var(--gr-space-sm) var(--gr-space-2xl);
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
+  .wrap { padding-left: var(--gr-space-md); padding-right: var(--gr-space-md); }
+  .site-head { padding-top: var(--gr-space-md); padding-bottom: var(--gr-space-md); }
+  .intro { padding-top: var(--gr-space-xl); padding-bottom: var(--gr-space-lg); }
+  .intro h1 { font-size: var(--gr-fs-lg); }
+  .intro p { font-size: var(--gr-fs-sm); }
+  .grid { grid-template-columns: 1fr; gap: var(--gr-space-sm); }
+  .work { padding: var(--gr-space-md); }
+  .work .meta { margin-bottom: var(--gr-space-sm); }
+  .work .foot { margin-top: var(--gr-space-md); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
@@ -126,18 +317,146 @@ html, body {
 </style>
 </head>
 <body>
-  <main class="page">
-    <section class="intro">
-      <h1>MacShi716</h1>
-      <p>个人静态小站</p>
+  <header class="wrap site-head">
+    <p class="brand">MacShi716</p>
+    <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="夜间模式">
+      <span class="knob" aria-hidden="true">
+        <svg class="moon" viewBox="0 0 11 11" data-dots="..111......,.111...1...,111........,111........,111........,1111.......,.1111....1.,.11111111..,..111111...,....1111...,..........."></svg>
+        <svg class="sun" viewBox="0 0 11 11" data-dots=".....1.....,.1.......1.,...........,....111....,...11111...,1..11111..1,...11111...,....111....,...........,.1.......1.,.....1....."></svg>
+      </span>
+    </button>
+  </header>
+
+  <main>
+    <section class="wrap intro">
+      <h1>做过的东西，都放在这里</h1>
+      <p>这里收着我已经上线、可以直接打开的网页项目，有学习工具、3D 交互，也有样例和小游戏。</p>
     </section>
-    <section>
-      <a class="card" href="./gomoku/">
-        <div class="media" aria-hidden="true"></div>
-        <h2>五子棋</h2>
-        <p>专业版，可在手机上落子。</p>
-      </a>
+
+    <section class="wrap works" aria-labelledby="works-title">
+      <div class="works-head">
+        <h2 id="works-title">公开作品与项目集</h2>
+        <div class="filters" role="toolbar" aria-label="按分类筛选">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">全部 <span class="n"></span></button>
+          <button class="filter" type="button" data-filter="learn" aria-pressed="false">学习与问答 <span class="n"></span></button>
+          <button class="filter" type="button" data-filter="3d" aria-pressed="false">3D 与交互 <span class="n"></span></button>
+          <button class="filter" type="button" data-filter="demo" aria-pressed="false">样例与小游戏 <span class="n"></span></button>
+        </div>
+      </div>
+
+      <ul class="grid" id="works">
+        <li class="work" data-cat="learn">
+          <div class="meta"><span class="tag">学习与问答</span><span>01</span></div>
+          <h3><a href="https://macshi716.github.io/korean-site-zhcn/" target="_blank" rel="noopener noreferrer">中文韩语学习站 · 동행 Together</a></h3>
+          <p>面向中文学习者的韩语练习站，含多模式刷题、汉字词根、3D 互动与 TOPIK 模考。</p>
+          <div class="foot"><a class="alt" href="https://korean-site-zhcn.vercel.app/" target="_blank" rel="noopener noreferrer">Vercel 备用</a><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="learn">
+          <div class="meta"><span class="tag">学习与问答</span><span>02</span></div>
+          <h3><a href="https://macshi716.github.io/kyungnam-faq-qa/" target="_blank" rel="noopener noreferrer">庆南大学院系问答机器人</a></h3>
+          <p>支持中、韩、英三语的校园 FAQ 问答系统，带 3D 校园地图导航。</p>
+          <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="3d">
+          <div class="meta"><span class="tag">3D 与交互</span><span>03</span></div>
+          <h3><a href="https://core-system-spec-3d.vercel.app/" target="_blank" rel="noopener noreferrer">底层系统 · 3D 规格地图</a></h3>
+          <p>交互式 3D 系统架构与规格说明地图，用于浏览模块结构与边界。</p>
+          <div class="foot"><span class="host">core-system-spec-3d.vercel.app</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="3d">
+          <div class="meta"><span class="tag">3D 与交互</span><span>04</span></div>
+          <h3><a href="https://macshi716.github.io/seen-camera-prototype/" target="_blank" rel="noopener noreferrer">所见相机 · 人眼校准与定帧原型</a></h3>
+          <p>围绕「预览定住那一帧即成片」思路制作的相机取景与人眼校准原型。</p>
+          <div class="foot"><span class="host">macshi716.github.io</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="demo">
+          <div class="meta"><span class="tag">样例与小游戏</span><span>05</span></div>
+          <h3><a href="https://vectrel-ai-sample.vercel.app/" target="_blank" rel="noopener noreferrer">Vectrel AI 样例站</a></h3>
+          <p>面向产品与工程团队的 AI 工作流官网概念样例。</p>
+          <div class="foot"><span class="host">vectrel-ai-sample.vercel.app</span><span class="go">打开 ↗</span></div>
+        </li>
+        <li class="work" data-cat="demo">
+          <div class="meta"><span class="tag">样例与小游戏</span><span>06</span></div>
+          <h3><a href="./gomoku/">五子棋</a></h3>
+          <p>保留站内原有网页五子棋入口，融入统一作品集。</p>
+          <div class="foot"><span class="host">站内页面</span><span class="go">进入 →</span></div>
+        </li>
+      </ul>
+      <p class="empty" id="empty" hidden>这个分类下暂时没有项目。</p>
     </section>
   </main>
+
+  <footer class="wrap site-foot">MacShi716 · 个人静态小站</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  // Dot-matrix icons
+  document.querySelectorAll("svg[data-dots]").forEach(function (svg) {
+    var ns = "http://www.w3.org/2000/svg";
+    svg.getAttribute("data-dots").split(",").forEach(function (row, y) {
+      for (var x = 0; x < row.length; x++) {
+        if (row[x] !== "1") continue;
+        var r = document.createElementNS(ns, "rect");
+        r.setAttribute("x", x + 0.1); r.setAttribute("y", y + 0.1);
+        r.setAttribute("width", 0.8); r.setAttribute("height", 0.8);
+        svg.appendChild(r);
+      }
+    });
+  });
+
+  // Theme
+  var sw = document.querySelector(".theme-switch");
+  function apply(t, save) {
+    root.dataset.theme = t;
+    sw.setAttribute("aria-checked", t === "dark" ? "true" : "false");
+    if (save) { try { localStorage.setItem("theme", t); } catch (e) {} }
+  }
+  apply(root.dataset.theme === "dark" ? "dark" : "light", false);
+  sw.addEventListener("click", function () {
+    apply(root.dataset.theme === "dark" ? "light" : "dark", true);
+  });
+  if (window.matchMedia) {
+    var mq = matchMedia("(prefers-color-scheme: dark)");
+    var onChange = function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (err) {}
+      if (!saved) apply(e.matches ? "dark" : "light", false);
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+  }
+
+  // Filters
+  var items = Array.prototype.slice.call(document.querySelectorAll(".work"));
+  var btns = Array.prototype.slice.call(document.querySelectorAll(".filter"));
+  var empty = document.getElementById("empty");
+  btns.forEach(function (b) {
+    var f = b.dataset.filter;
+    b.querySelector(".n").textContent = f === "all" ? items.length : items.filter(function (i) { return i.dataset.cat === f; }).length;
+  });
+  function select(btn) {
+    var f = btn.dataset.filter, shown = 0;
+    btns.forEach(function (b) { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    items.forEach(function (i) {
+      var on = f === "all" || i.dataset.cat === f;
+      i.hidden = !on;
+      if (on) shown++;
+    });
+    empty.hidden = shown > 0;
+  }
+  btns.forEach(function (b, idx) {
+    b.addEventListener("click", function () { select(b); });
+    b.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (e.key === "Home") { d = -idx; } else if (e.key === "End") { d = btns.length - 1 - idx; }
+      if (!d) return;
+      e.preventDefault();
+      var n = btns[(idx + d + btns.length) % btns.length];
+      n.focus(); select(n);
+    });
+  });
+})();
+</script>
 </body>
 </html>
