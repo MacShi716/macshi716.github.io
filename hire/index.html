@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接单与 3D 模型商店 · Hire &amp; 3D packs | MacShi716</title>
+<meta name="description" content="落地页与网站、Python 自动化脚本、快速原型，以及可商用低多边形 3D 模型包。Landing pages, Python scripts, prototypes, and commercial low-poly 3D packs.">
+<link rel="canonical" href="https://macshi716.github.io/hire/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2318181b%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22%3EM%3C/text%3E%3C/svg%3E">
+<meta property="og:title" content="接单与 3D 模型商店 · MacShi716">
+<meta property="og:description" content="落地页 / 网站从 ¥39 起，Python 脚本从 ¥49 起。3D 模型包 ¥1 起。">
+<meta property="og:image" content="https://macshi716.github.io/hire/assets/bundles_showcase_16x9.png">
+<meta property="og:url" content="https://macshi716.github.io/hire/">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f2;
+  --card: #ffffff;
+  --ink: #16161a;
+  --muted: #4d4d57;
+  --line: #e4e1da;
+  --accent: #0f6e6b;
+  --accent-ink: #ffffff;
+  --gold: #9a6b12;
+  --shadow: 0 1px 2px rgba(22,22,26,.05), 0 14px 32px -18px rgba(22,22,26,.28);
+  --ease: cubic-bezier(.22,.8,.24,1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+a { color: inherit; }
+.wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
+.top {
+  position: sticky; top: 0; z-index: 20;
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.brand { font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
+.brand span { color: var(--muted); font-weight: 500; }
+.top-actions { display: flex; gap: 8px; align-items: center; }
+.lang {
+  display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+}
+.lang button, .btn, button.copy {
+  font: inherit; cursor: pointer; border: 0; background: transparent; color: inherit;
+}
+.lang button {
+  min-height: 36px; min-width: 52px; padding: 0 12px; border-radius: 999px; font-weight: 650;
+  transition: background .18s var(--ease), color .18s var(--ease), transform .12s var(--ease);
+}
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.lang button:active, .btn:active, button.copy:active, .pack a:active { transform: scale(.97); }
+.lang button:focus-visible, .btn:focus-visible, button.copy:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+.hero { padding: 36px 0 12px; display: grid; gap: 22px; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 0 0 10px; color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: .02em;
+}
+h1 { margin: 0; font-size: clamp(30px, 7vw, 52px); line-height: 1.15; letter-spacing: -.035em; font-weight: 720; }
+.lead { margin: 14px 0 0; color: var(--muted); font-size: 17px; max-width: 38em; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 16px; border-radius: 12px; text-decoration: none; font-weight: 700;
+  border: 1px solid var(--line); background: var(--card);
+  transition: transform .12s var(--ease), box-shadow .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+}
+.btn:hover { box-shadow: var(--shadow); border-color: #cfcabe; }
+.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.is-on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+.hero-visual {
+  margin: 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #120c24; box-shadow: var(--shadow);
+}
+.hero-visual img { display: block; width: 100%; height: auto; }
+section { padding: 28px 0; }
+h2 { margin: 0 0 8px; font-size: clamp(22px, 4vw, 32px); letter-spacing: -.03em; line-height: 1.25; }
+.sub { margin: 0 0 18px; color: var(--muted); }
+.grid { display: grid; gap: 14px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card h3 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.02em; }
+.price { margin: 0 0 8px; font-weight: 750; color: var(--accent); }
+.card p { margin: 0 0 12px; color: var(--muted); }
+.card .btn { width: 100%; }
+.packs { display: grid; gap: 14px; }
+.pack { display: grid; gap: 8px; }
+.pack .tag { font-size: 13px; font-weight: 700; color: var(--gold); }
+.showcase { margin: 0 0 16px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+.showcase img { display: block; width: 100%; height: auto; }
+.demos { display: grid; gap: 10px; }
+.brief {
+  width: 100%; min-height: 210px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+  font: inherit; line-height: 1.55; background: #fbfaf7; color: var(--ink);
+}
+.note { font-size: 14px; color: var(--muted); }
+footer { padding: 28px 0 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 12px; }
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 16px);
+  background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 999px;
+  opacity: 0; pointer-events: none; transition: opacity .2s var(--ease), transform .2s var(--ease);
+  font-weight: 650; font-size: 14px; z-index: 40; max-width: calc(100% - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+[hidden] { display: none !important; }
+@media (min-width: 760px) {
+  .hero { grid-template-columns: 1.05fr .95fr; align-items: center; padding-top: 52px; }
+  .grid.services { grid-template-columns: repeat(3, 1fr); }
+  .packs { grid-template-columns: repeat(3, 1fr); }
+  .demos { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/">MacShi716 <span>· Hire</span></a>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <p class="kicker" data-zh="可直接下单 · 也可先看作品" data-en="Order directly · or review the work first">可直接下单 · 也可先看作品</p>
+      <h1 data-zh="落地页、脚本和 3D 模型，按需交付" data-en="Landing pages, scripts, and 3D models, delivered to scope">落地页、脚本和 3D 模型，按需交付</h1>
+      <p class="lead" data-zh="承接响应式落地页、轻量网站、Python 自动化和课程演示原型。同时出售可商用的低多边形 3D 模型包，爱发电拍下后自动发下载链接。" data-en="Responsive landing pages, small websites, Python automation, and course-demo prototypes. Commercial low-poly 3D packs are sold on Afdian, with the download link sent automatically after purchase.">承接响应式落地页、轻量网站、Python 自动化和课程演示原型。同时出售可商用的低多边形 3D 模型包，爱发电拍下后自动发下载链接。</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#services" data-zh="看服务与起步价" data-en="See services and starting prices">看服务与起步价</a>
+        <a class="btn accent" href="https://afdian.com/a/malcoam?tab=shop" target="_blank" rel="noopener noreferrer" data-zh="打开爱发电商店" data-en="Open the Afdian shop">打开爱发电商店</a>
+        <a class="btn" href="https://www.fiverr.com/malcoam/build-a-responsive-landing-page-for-your-product-or-business" target="_blank" rel="noopener noreferrer" data-zh="Fiverr 落地页服务" data-en="Fiverr landing-page gig">Fiverr 落地页服务</a>
+      </div>
+    </div>
+    <figure class="hero-visual">
+      <img src="assets/xhs_cover_3x4.png" width="1080" height="1440" alt="低多边形 3D 模型展示：赛博朋克街景、欧洲工坊和独立游戏场景">
+    </figure>
+  </section>
+
+  <section class="wrap" id="services">
+    <h2 data-zh="定制服务" data-en="Custom services">定制服务</h2>
+    <p class="sub" data-zh="下面是起步价。最终报价按页面数量、数据和交付范围确认，不预先承诺固定工期。" data-en="Starting prices only. The final quote depends on page count, data, and delivery scope. No fixed timeline is promised in advance.">下面是起步价。最终报价按页面数量、数据和交付范围确认，不预先承诺固定工期。</p>
+    <div class="grid services">
+      <article class="card">
+        <h3 data-zh="落地页 / 网站" data-en="Landing page / website">落地页 / 网站</h3>
+        <p class="price" data-zh="¥39 / $25 起" data-en="From ¥39 / $25">¥39 / $25 起</p>
+        <p data-zh="响应式产品或业务落地页，手机和电脑都能看。适合介绍产品、收集咨询或展示服务。" data-en="A responsive product or business landing page for phone and desktop. Useful for presenting an offer, collecting inquiries, or showing services.">响应式产品或业务落地页，手机和电脑都能看。适合介绍产品、收集咨询或展示服务。</p>
+        <a class="btn primary" href="https://www.fiverr.com/malcoam/build-a-responsive-landing-page-for-your-product-or-business" target="_blank" rel="noopener noreferrer" data-zh="在 Fiverr 下单" data-en="Order on Fiverr">在 Fiverr 下单</a>
+      </article>
+      <article class="card">
+        <h3 data-zh="Python 自动化 / 数据脚本" data-en="Python automation / data script">Python 自动化 / 数据脚本</h3>
+        <p class="price" data-zh="¥49 / $30 起" data-en="From ¥49 / $30">¥49 / $30 起</p>
+        <p data-zh="整理表格、批量处理文件、抓取公开页面或做一个可重复运行的小工具。先确认输入和输出再报价。" data-en="Spreadsheet cleanup, batch file processing, public-page extraction, or a small repeatable tool. Input and output are confirmed before quoting.">整理表格、批量处理文件、抓取公开页面或做一个可重复运行的小工具。先确认输入和输出再报价。</p>
+        <a class="btn" href="#brief" data-zh="复制需求模板" data-en="Copy the brief template">复制需求模板</a>
+      </article>
+      <article class="card">
+        <h3 data-zh="快速原型 / 课程演示" data-en="Fast prototype / course demo">快速原型 / 课程演示</h3>
+        <p class="price" data-zh="按范围报价" data-en="Quoted by scope">按范围报价</p>
+        <p data-zh="课程作业演示、交互原型或可打开的静态页面。先看已上线样例，再说明你要演示的功能。" data-en="Course demos, interactive prototypes, or a static page you can open. Review the live samples, then describe the feature you need to show.">课程作业演示、交互原型或可打开的静态页面。先看已上线样例，再说明你要演示的功能。</p>
+        <a class="btn" href="#work" data-zh="查看样例" data-en="View samples">查看样例</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" id="packs">
+    <h2 data-zh="3D 模型包" data-en="3D model packs">3D 模型包</h2>
+    <p class="sub" data-zh="低多边形、可商用。每个模型提供 GLB / FBX / OBJ，可导入 Blender、Unity、Unreal、Godot。" data-en="Low-poly and commercial-use. Each model includes GLB / FBX / OBJ and imports into Blender, Unity, Unreal, and Godot.">低多边形、可商用。每个模型提供 GLB / FBX / OBJ，可导入 Blender、Unity、Unreal、Godot。</p>
+    <figure class="showcase">
+      <img src="assets/bundles_showcase_16x9.png" width="1920" height="1080" alt="三个 3D 模型包档位：¥1、¥29、¥39" loading="lazy">
+    </figure>
+    <div class="packs">
+      <article class="card pack">
+        <span class="tag" data-zh="先看质量" data-en="Check the quality">先看质量</span>
+        <h3 data-zh="赛博朋克街景体验包" data-en="Cyberpunk street starter pack">赛博朋克街景体验包</h3>
+        <p class="price">¥1 · <span data-zh="16 个模型" data-en="16 models">16 个模型</span></p>
+        <a class="btn accent" href="https://afdian.com/item/138b4e4001ba11f2929952540083324c" target="_blank" rel="noopener noreferrer" data-zh="¥1 购买体验包" data-en="Buy the ¥1 pack">¥1 购买体验包</a>
+      </article>
+      <article class="card pack">
+        <span class="tag" data-zh="工坊道具" data-en="Workshop props">工坊道具</span>
+        <h3 data-zh="欧洲传统工坊合集" data-en="European workshop collection">欧洲传统工坊合集</h3>
+        <p class="price">¥29 · <span data-zh="96 个模型" data-en="96 models">96 个模型</span></p>
+        <a class="btn" href="https://afdian.com/item/21e1216801ba11f28a84525400c8052f" target="_blank" rel="noopener noreferrer" data-zh="¥29 购买工坊合集" data-en="Buy the ¥29 collection">¥29 购买工坊合集</a>
+      </article>
+      <article class="card pack">
+        <span class="tag" data-zh="游戏场景" data-en="Game scenes">游戏场景</span>
+        <h3 data-zh="独立游戏主题场景合集" data-en="Indie game scene collection">独立游戏主题场景合集</h3>
+        <p class="price">¥39 · <span data-zh="96 个模型" data-en="96 models">96 个模型</span></p>
+        <a class="btn" href="https://afdian.com/item/2e44b40601ba11f28a6b52540083324c" target="_blank" rel="noopener noreferrer" data-zh="¥39 购买场景合集" data-en="Buy the ¥39 collection">¥39 购买场景合集</a>
+      </article>
+    </div>
+    <p class="note" style="margin-top:14px"><a href="https://afdian.com/a/malcoam?tab=shop" target="_blank" rel="noopener noreferrer" data-zh="爱发电商店全部商品 →" data-en="All items in the Afdian shop →">爱发电商店全部商品 →</a></p>
+  </section>
+
+  <section class="wrap" id="work">
+    <h2 data-zh="可打开的样例" data-en="Live samples">可打开的样例</h2>
+    <p class="sub" data-zh="这些是已经公开的页面和仓库，不是客户评价。" data-en="These are public pages and a repository, not client reviews.">这些是已经公开的页面和仓库，不是客户评价。</p>
+    <div class="demos">
+      <a class="btn" href="https://macshi716.github.io/seen-camera-prototype/" target="_blank" rel="noopener noreferrer" data-zh="所见相机原型 ↗" data-en="Seen Camera prototype ↗">所见相机原型 ↗</a>
+      <a class="btn" href="https://github.com/MacShi716/3d-asset-library" target="_blank" rel="noopener noreferrer" data-zh="3D 资产库仓库 ↗" data-en="3D asset library repository ↗">3D 资产库仓库 ↗</a>
+    </div>
+  </section>
+
+  <section class="wrap" id="brief">
+    <h2 data-zh="一键复制需求模板" data-en="Copy a brief in one click">一键复制需求模板</h2>
+    <p class="sub" data-zh="复制后填空，发到 Fiverr 或你正在沟通的渠道即可。" data-en="Copy it, fill in the blanks, and send it on Fiverr or wherever you are already talking.">复制后填空，发到 Fiverr 或你正在沟通的渠道即可。</p>
+    <textarea class="brief" id="briefText" readonly></textarea>
+    <div class="cta-row">
+      <button class="btn primary copy" type="button" id="copyBrief" data-zh="复制需求模板" data-en="Copy brief template">复制需求模板</button>
+      <a class="btn" href="https://www.fiverr.com/malcoam/build-a-responsive-landing-page-for-your-product-or-business" target="_blank" rel="noopener noreferrer" data-zh="去 Fiverr 联系" data-en="Contact on Fiverr">去 Fiverr 联系</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-zh="MacShi716 · 页面只列出已核对的购买和作品链接，不含客户评价或成交数量。" data-en="MacShi716 · This page lists checked purchase and sample links only. It does not include testimonials or client counts.">MacShi716 · 页面只列出已核对的购买和作品链接，不含客户评价或成交数量。</p>
+    <p><a href="/">← <span data-zh="返回作品首页" data-en="Back to the portfolio">返回作品首页</span></a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var briefs = {
+    zh: "你好，我想咨询定制：\n1. 项目类型：落地页 / 网站 / Python 脚本 / 课程演示原型 / 其他\n2. 要解决的问题：\n3. 参考链接或现有资料：\n4. 期望交付时间：\n5. 预算：\n\n参考页：https://macshi716.github.io/hire/",
+    en: "Hi, I would like a quote for:\n1. Project type: landing page / website / Python script / course demo prototype / other\n2. Problem to solve:\n3. Reference links or existing materials:\n4. Desired delivery time:\n5. Budget:\n\nPortfolio: https://macshi716.github.io/hire/"
+  };
+  var lang = "zh";
+  try {
+    var saved = localStorage.getItem("hire-lang");
+    if (saved === "en" || saved === "zh") lang = saved;
+  } catch (e) {}
+
+  var toast = document.getElementById("toast");
+  var toastTimer = 0;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 1800);
+  }
+
+  function applyLang(next, announce) {
+    lang = next;
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.querySelectorAll("[data-zh]").forEach(function (el) {
+      var text = el.getAttribute(lang === "zh" ? "data-zh" : "data-en");
+      if (text != null) el.textContent = text;
+    });
+    document.querySelectorAll(".lang button").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-lang") === lang ? "true" : "false");
+    });
+    document.getElementById("briefText").value = briefs[lang];
+    try { localStorage.setItem("hire-lang", lang); } catch (e) {}
+    if (announce) showToast(lang === "zh" ? "已切换到中文" : "Switched to English");
+  }
+
+  document.querySelectorAll(".lang button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyLang(btn.getAttribute("data-lang"), true);
+    });
+  });
+
+  function flash(el) {
+    el.classList.add("is-on");
+    setTimeout(function () { el.classList.remove("is-on"); }, 700);
+  }
+
+  document.querySelectorAll("a.btn, a.brand, .note a, footer a").forEach(function (el) {
+    el.addEventListener("click", function () {
+      flash(el);
+      var href = el.getAttribute("href") || "";
+      if (href.charAt(0) === "#") {
+        showToast(lang === "zh" ? "已跳到对应位置" : "Jumped to that section");
+      } else if (href.indexOf("http") === 0) {
+        showToast(lang === "zh" ? "正在打开链接" : "Opening link");
+      } else {
+        showToast(lang === "zh" ? "正在返回首页" : "Going back home");
+      }
+    });
+  });
+
+  document.getElementById("copyBrief").addEventListener("click", function () {
+    var btn = this;
+    var text = document.getElementById("briefText").value;
+    function ok() {
+      flash(btn);
+      btn.textContent = lang === "zh" ? "已复制" : "Copied";
+      showToast(lang === "zh" ? "需求模板已复制" : "Brief template copied");
+      setTimeout(function () {
+        btn.textContent = lang === "zh" ? "复制需求模板" : "Copy brief template";
+      }, 1400);
+    }
+    function fail() {
+      document.getElementById("briefText").focus();
+      document.getElementById("briefText").select();
+      showToast(lang === "zh" ? "请手动复制已选中的模板" : "Please copy the selected template manually");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(fail);
+    } else {
+      fail();
+    }
+  });
+
+  applyLang(lang, false);
+})();
+</script>
+</body>
+</html>

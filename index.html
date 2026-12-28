@@ -541,11 +541,48 @@ html[data-theme="dark"] .hero-stage {
 @media (prefers-reduced-motion: reduce) {
   .hero3d-toggle:active { transform: none; }
 }
+
+/* hire entry */
+.hire-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  font-weight: 650;
+  font-size: 14px;
+  transition: transform .12s var(--ease), box-shadow .18s var(--ease);
+}
+.hire-link:hover { box-shadow: var(--shadow); }
+.hire-link:active { transform: scale(.97); }
+.hire-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hire-cta { margin: var(--gr-space-md) 0 0; }
+.hire-cta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  font-weight: 650;
+  transition: transform .12s var(--ease), box-shadow .18s var(--ease);
+}
+.hire-cta a:hover { box-shadow: var(--shadow); }
+.hire-cta a:active { transform: scale(.97); }
+.hire-cta a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 </style>
 </head>
 <body>
   <header class="wrap site-head">
     <p class="brand">MacShi716</p>
+    <a class="hire-link" href="/hire/">接单 / 3D 商店</a>
     <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="夜间模式">
       <span class="knob" aria-hidden="true">
         <svg class="moon" viewBox="0 0 11 11" data-dots="..111......,.111...1...,111........,111........,111........,1111.......,.1111....1.,.11111111..,..111111...,....1111...,..........."></svg>
@@ -559,6 +596,7 @@ html[data-theme="dark"] .hero-stage {
       <div class="hero-text">
         <h1>做过的东西，都放在这里</h1>
         <p>这里收着我已经上线、可以直接打开的网页项目：学习和记账的日常工具，3D 交互原型，还有商业样例和小游戏。</p>
+        <p class="hire-cta"><a href="/hire/">需要落地页、Python 脚本，或购买 3D 模型？进入接单页 →</a></p>
       </div>
       <div class="hero-stage" id="hero-stage">
         <canvas id="hero3d" role="img" aria-label="三维几何雕塑：线框多面体、半透明内核和细轨道环，仅作装饰，可暂停" data-mode="pending"></canvas>
