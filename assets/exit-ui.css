@@ -1,0 +1,164 @@
+/* Shared prominent Exit control for every page, overlay, and tool. */
+.site-exit-bar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--bg, #f4f4f5) 92%, transparent);
+  border-bottom: 1px solid var(--line, #e4e4e7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.site-exit-btn,
+button.site-exit-btn,
+button.btn.site-exit-btn,
+.btn.site-exit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 88px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #b42318;
+  border-radius: 10px;
+  background: #b42318;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 1px 2px rgba(180, 35, 24, .18), 0 8px 18px -12px rgba(180, 35, 24, .55);
+  transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.site-exit-btn:hover,
+button.btn.site-exit-btn:hover:not(:disabled),
+.btn.site-exit-btn:hover:not(:disabled) { background: #912018; border-color: #912018; color: #fff; }
+.site-exit-btn:active,
+button.btn.site-exit-btn:active:not(:disabled) { transform: scale(.97); background: #912018; }
+.site-exit-btn:focus-visible,
+button.btn.site-exit-btn:focus-visible { outline: 3px solid #b42318; outline-offset: 3px; }
+.site-exit-btn[disabled] { opacity: .55; cursor: default; }
+.modal .site-exit-btn,
+.modal-box .site-exit-btn,
+#vsIntro .site-exit-btn,
+.banner .site-exit-btn,
+#petFloat .site-exit-btn {
+  min-width: 72px;
+  min-height: 44px;
+  margin-left: auto;
+}
+#vsIntro .site-exit-btn {
+  position: absolute;
+  top: calc(60px + env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2;
+  pointer-events: auto;
+  margin-left: 0;
+}
+#petFloat .ph { flex-wrap: wrap; justify-content: flex-end; max-width: 148px; }
+#petFloat .site-exit-btn {
+  width: auto;
+  min-width: 52px;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-left: 0;
+}
+#petFloat.min .site-exit-btn { display: none; }
+.site-exited {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--bg, #f4f4f5);
+  color: var(--ink, #18181b);
+}
+html.site-is-exited,
+html.site-is-exited body {
+  overflow: hidden;
+}
+html.site-is-exited .site-exited { display: flex; }
+html.site-is-exited .site-exit-bar { visibility: hidden; }
+.site-exited-card {
+  width: min(420px, 100%);
+  padding: 28px 22px;
+  border: 1px solid var(--line, #e4e4e7);
+  border-radius: 16px;
+  background: var(--card, #fff);
+  text-align: center;
+  box-shadow: 0 12px 32px -18px rgba(24, 24, 27, .35);
+}
+.site-exited-card h1 {
+  margin: 0 0 10px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+.site-exited-card p {
+  margin: 0 0 20px;
+  color: var(--muted, #52525b);
+  line-height: 1.6;
+}
+.site-reenter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink, #18181b);
+  color: var(--bg, #f4f4f5);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.site-reenter-btn:focus-visible { outline: 3px solid var(--ink, #18181b); outline-offset: 3px; }
+.site-exit-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 10001;
+  transform: translate(-50%, 12px);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #18181b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.site-exit-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (max-width: 40rem) {
+  .site-exit-bar { min-height: 56px; }
+  .site-exit-btn { min-width: 96px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-exit-btn,
+  .site-exit-toast { transition: none; }
+  .site-exit-btn:active { transform: none; }
+}
