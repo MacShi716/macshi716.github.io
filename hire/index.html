@@ -7,6 +7,7 @@
 <meta name="description" content="落地页与网站、Python 自动化脚本、快速原型，以及可商用低多边形 3D 模型包。Landing pages, Python scripts, prototypes, and commercial low-poly 3D packs.">
 <link rel="canonical" href="https://macshi716.github.io/hire/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2318181b%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-size=%2228%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22sans-serif%22%3EM%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/exit-ui.css">
 <meta property="og:title" content="接单与 3D 模型商店 · MacShi716">
 <meta property="og:description" content="落地页 / 网站从 ¥39 起，Python 脚本从 ¥49 起。3D 模型包 ¥1 起。">
 <meta property="og:image" content="https://macshi716.github.io/hire/assets/bundles_showcase_16x9.png">
@@ -37,7 +38,7 @@ body {
 a { color: inherit; }
 .wrap { width: min(1080px, calc(100% - 32px)); margin: 0 auto; }
 .top {
-  position: sticky; top: 0; z-index: 20;
+  position: sticky; top: var(--site-exit-bar-h, 61px); z-index: 20;
   backdrop-filter: blur(12px);
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   border-bottom: 1px solid var(--line);
@@ -127,7 +128,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 14px; border-top:
 }
 </style>
 </head>
-<body>
+<body data-exit-kind="sub" data-exit-parent="/">
 <header class="top">
   <div class="wrap top-inner">
     <a class="brand" href="/">MacShi716 <span>· Hire</span></a>
@@ -273,6 +274,7 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 14px; border-top:
     });
     document.getElementById("briefText").value = briefs[lang];
     try { localStorage.setItem("hire-lang", lang); } catch (e) {}
+    if (window.SiteExit && SiteExit.refreshLabels) SiteExit.refreshLabels();
     if (announce) showToast(lang === "zh" ? "已切换到中文" : "Switched to English");
   }
 
@@ -325,7 +327,14 @@ footer { padding: 28px 0 48px; color: var(--muted); font-size: 14px; border-top:
   });
 
   applyLang(lang, false);
+  window.SITE_EXIT = {
+    kind: "sub",
+    parentUrl: "/",
+    toast: showToast,
+    lang: function () { return lang; }
+  };
 })();
 </script>
+<script src="../assets/exit-ui.js"></script>
 </body>
 </html>

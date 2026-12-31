@@ -28,6 +28,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="stylesheet" href="../golden-ratio.css">
+<link rel="stylesheet" href="../assets/exit-ui.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 fill=%22%23e6dcc8%22/%3E%3Ccircle cx=%2238%22 cy=%2238%22 r=%2222%22 fill=%22%2318181b%22/%3E%3Ccircle cx=%2264%22 cy=%2264%22 r=%2222%22 fill=%22%23fafafa%22 stroke=%22%23a1a1aa%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--bg:#f4f4f5;--card:#fff;--ink:#18181b;--muted:#52525b;--line:#e4e4e7;--line-strong:#d4d4d8;--fill:#fafafa;--accent:#18181b;--win:#2f7d4f;--loss:#b42318;--draw:#71717a}
@@ -82,7 +83,7 @@ h1{font-size:22px;margin:0 0 2px;letter-spacing:0;font-weight:500}
 .side>.grp>button:hover{opacity:1;background:rgba(0,0,0,.05)}
 .side>.grp.off>button{opacity:1}
 .side .card .sep{height:1px;background:var(--line,#e5e7eb);margin:10px -2px 8px;opacity:.7}
-.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--loss);color:#fff;padding:7px 16px;border-radius:2px;font-size:14px;box-shadow:none;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;top:68px;transform:translateX(-50%);background:var(--loss);color:#fff;padding:7px 16px;border-radius:2px;font-size:14px;box-shadow:none;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;z-index:90}
 .toast.show{opacity:1}
 .chk{font-size:12px;color:var(--muted);margin-left:8px;white-space:normal;cursor:pointer}
 .chk input{vertical-align:-2px;margin:0 3px 0 0}
@@ -96,7 +97,7 @@ h1{font-size:22px;margin:0 0 2px;letter-spacing:0;font-weight:500}
 .replaybar{display:none;align-items:center;gap:6px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:2px;padding:8px 10px}
 .replaybar.show{display:flex}
 .replaybar .info{flex:1 1 100%;font-size:13px;color:var(--muted)}
-.modal{position:fixed;inset:0;background:rgba(24,24,27,.28);display:none;align-items:flex-start;justify-content:center;padding:24px 10px;overflow:auto;z-index:10}
+.modal{position:fixed;inset:0;background:rgba(24,24,27,.28);display:none;align-items:flex-start;justify-content:center;padding:calc(var(--site-exit-bar-h, 61px) + 12px) 10px 24px;overflow:auto;z-index:10}
 .modal.show{display:flex}
 #glogModal{z-index:20}
 .modal-box{background:#fff;border:1px solid var(--line);border-radius:2px;max-width:820px;width:100%;padding:18px 20px;box-shadow:none}
@@ -173,7 +174,7 @@ body.focus .pbar,body.focus .fbar{display:flex}
 body.focus .board-tools{display:none}
 body.focus.fchat .side{display:flex;position:fixed;left:0;right:0;bottom:0;max-width:none;max-height:62vh;overflow:auto;z-index:20;background:var(--bg);padding:8px;border-top:1px solid var(--line);box-shadow:none}
 body.focus.fchat .side>.card:not(#onlineCard){display:none}
-body.focus.fchat .fbar{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--bg);padding:6px;border-bottom:1px solid var(--line);box-shadow:none}
+body.focus.fchat .fbar{position:fixed;top:var(--site-exit-bar-h, 61px);left:0;right:0;z-index:30;background:var(--bg);padding:6px;border-bottom:1px solid var(--line);box-shadow:none}
 @media (max-width:899px){
   .app{padding:8px;gap:10px;max-width:100%}
   .board-col{width:100%;max-width:100%;align-items:center}
@@ -405,7 +406,7 @@ canvas#board, #board { aspect-ratio: auto; }
 @media (prefers-reduced-motion:reduce){.seg button,.btn,.app select,.side>.grp>button{transition:none}.seg button:active,.btn:active:not(:disabled),.side>.grp>button:active{transform:none}}
 </style>
 </head>
-<body>
+<body data-exit-kind="sub" data-exit-parent="/">
 <div class="app">
   <div class="board-col">
     <div class="replaybar" id="replaybar">
@@ -415,7 +416,7 @@ canvas#board, #board { aspect-ratio: auto; }
       <button class="btn mini" data-rp="play" id="rpPlay">▶ 自动</button>
       <button class="btn mini" data-rp="next">下一手 ▶</button>
       <button class="btn mini" data-rp="last">结束 ⏭</button>
-      <button class="btn mini primary" data-rp="exit">退出回放</button>
+      <button class="btn mini primary site-exit-btn" data-rp="exit">退出</button>
     </div>
     <div class="board-tools"><button class="btn mini" id="btnFocus" title="只显示棋盘和必要按钮">⛶ 专注模式</button></div>
     <div class="pbar" id="pbar">
@@ -436,10 +437,11 @@ canvas#board, #board { aspect-ratio: auto; }
         <div class="btns" style="justify-content:center">
           <button class="btn" id="bnUndo">悔棋</button>
           <button class="btn" id="bnClose">看棋盘</button>
+          <button class="btn site-exit-btn" id="bnExit" type="button">退出</button>
         </div>
       </div>
     </div>
-    <div class="fbar" id="fbar"><button class="btn" id="fUndo">悔棋</button><button class="btn" id="fResign">认输</button><button class="btn" id="fChat">💬 聊天</button><button class="btn primary" id="fExit">✕ 退出专注</button></div>
+    <div class="fbar" id="fbar"><button class="btn" id="fUndo">悔棋</button><button class="btn" id="fResign">认输</button><button class="btn" id="fChat">💬 聊天</button><button class="btn primary site-exit-btn" id="fExit">退出</button></div>
   </div>
 
   <div class="side">
@@ -491,11 +493,11 @@ canvas#board, #board { aspect-ratio: auto; }
         <div class="hint">房主选择规则（上方“规则”）和执子；把邀请链接发给好友即可对战。</div>
       </div>
       <div id="olMatching" style="display:none">
-        <div class="mmbox"><span class="spinner"></span>正在寻找对手… <b id="mmLeft">10</b>秒 <button class="btn" id="btnMmCancel">取消</button></div>
+        <div class="mmbox"><span class="spinner"></span>正在寻找对手… <b id="mmLeft">10</b>秒 <button class="btn site-exit-btn" id="btnMmCancel">退出</button></div>
       </div>
       <div id="olAi" style="display:none">
         <div class="players" id="aiPlayers"></div>
-        <div class="btns"><button class="btn primary" id="btnMmAgain">重新匹配</button><button class="btn" id="btnAiQuit">返回</button></div>
+        <div class="btns"><button class="btn primary" id="btnMmAgain">重新匹配</button><button class="btn site-exit-btn" id="btnAiQuit">退出</button></div>
       </div>
       <div id="olRoom" style="display:none">
         <div class="netline"><span class="netdot" id="netDot"></span><span id="netText"></span></div>
@@ -506,7 +508,7 @@ canvas#board, #board { aspect-ratio: auto; }
         </div>
         <div class="players" id="players"></div>
         <div class="btns"><button class="btn" id="btnDraw">求和</button><button class="btn" id="btnResign">认输</button>
-          <button class="btn" id="btnRematch">再来一局</button><button class="btn danger" id="btnLeave">离开房间</button></div>
+          <button class="btn" id="btnRematch">再来一局</button><button class="btn danger" id="btnLeave">离开房间</button><button class="btn site-exit-btn" id="btnRoomExit" type="button">退出</button></div>
         <div class="emos" id="emos"></div>
         <div class="chatlog" id="chatLog"></div>
         <div class="chatin"><input class="inp" id="chatInput" maxlength="60" placeholder="说点什么…（最多 60 字）"><button class="btn" id="btnChatSend">发送</button></div>
@@ -530,7 +532,7 @@ canvas#board, #board { aspect-ratio: auto; }
 
 <div class="modal" id="statsModal">
   <div class="modal-box">
-    <h2>对局记录与统计 <button class="btn close" id="statsClose">关闭</button></h2>
+    <h2>对局记录与统计 <button class="btn close site-exit-btn" id="statsClose">退出</button></h2>
     <div id="statsBody"></div>
     <div class="btns" style="margin-top:16px;justify-content:flex-end">
       <button class="btn danger" id="btnClear">清空记录</button>
@@ -540,23 +542,23 @@ canvas#board, #board { aspect-ratio: auto; }
 
 <div class="modal" id="lbModal">
   <div class="modal-box">
-    <h2>排行榜（前 100 名） <button class="btn close" id="lbClose">关闭</button></h2>
+    <h2>排行榜（前 100 名） <button class="btn close site-exit-btn" id="lbClose">退出</button></h2>
     <div id="lbBody"></div>
     <div class="hint" style="margin-top:12px">只有“快速匹配”到的真人对局计分：初始 1200 分，Elo 算法，前 10 局 K=40，之后 K=32。AI 对局、好友房间对局不计分。结果由服务器按棋谱复盘校验。</div>
   </div>
 </div>
-<div class="modal" id="acctModal"><div class="modal-box"><h2>我的 / 账号 <button class="btn close" id="acctClose">关闭</button></h2><div id="acctBody"></div></div></div>
-<div class="modal" id="glogModal"><div class="modal-box"><h2>抽卡记录 <button class="btn close" id="glogClose">关闭</button></h2><div id="glogBody"></div></div></div>
-<div class="modal" id="petModal"><div class="modal-box"><h2>宠物 · 抽卡 <button class="btn" id="btnGlog">抽卡记录</button> <button class="btn close" id="petClose">关闭</button></h2><div id="petBody"></div></div></div>
-<div id="petFloat" style="display:none"><div class="petimg"></div><div class="say"></div><div class="ph"><button class="pgrip" title="拖动宠物" aria-label="拖动宠物">✥</button><button class="ppat" title="摸摸它" aria-label="摸摸宠物">❤</button><button class="pmin" title="收起/展开" aria-label="收起宠物">–</button></div></div>
-<div id="vsIntro" aria-hidden="true"><canvas></canvas><div class="vs-side vs-l"><div class="vs-row"><span class="vs-av" id="vsAvL"></span><span class="vs-pet" id="vsPetL"></span></div><div class="vs-nm" id="vsNmL"></div><div class="vs-sub" id="vsSubL"></div></div><div class="vs-side vs-r"><div class="vs-row"><span class="vs-av" id="vsAvR"></span><span class="vs-pet" id="vsPetR"></span></div><div class="vs-nm" id="vsNmR"></div><div class="vs-sub" id="vsSubR"></div></div><div class="vs-flash"></div><div class="vs-mid">VS</div><div class="vs-skip">点击任意处跳过</div></div>
-<div class="modal" id="dailyModal"><div class="modal-box"><h2>每日签到 · 任务 <button class="btn close" id="dailyClose">关闭</button></h2><div id="dailyBody"></div></div></div>
-<div class="modal" id="shopModal"><div class="modal-box"><h2>积分商城 <button class="btn close" id="shopClose">关闭</button></h2><div id="shopBody"></div></div></div>
-<div class="modal" id="frModal"><div class="modal-box"><h2>好友 <button class="btn close" id="frClose">关闭</button></h2><div id="frBody"></div></div></div>
-<div class="modal" id="schModal"><div class="modal-box small"><div id="schText"></div><div class="btns"><button class="btn primary" id="schJoin">一键加入</button><button class="btn" id="schLater">稍后</button></div></div></div>
+<div class="modal" id="acctModal"><div class="modal-box"><h2>我的 / 账号 <button class="btn close site-exit-btn" id="acctClose">退出</button></h2><div id="acctBody"></div></div></div>
+<div class="modal" id="glogModal"><div class="modal-box"><h2>抽卡记录 <button class="btn close site-exit-btn" id="glogClose">退出</button></h2><div id="glogBody"></div></div></div>
+<div class="modal" id="petModal"><div class="modal-box"><h2>宠物 · 抽卡 <button class="btn" id="btnGlog">抽卡记录</button> <button class="btn close site-exit-btn" id="petClose">退出</button></h2><div id="petBody"></div></div></div>
+<div id="petFloat" style="display:none"><div class="petimg"></div><div class="say"></div><div class="ph"><button class="pgrip" title="拖动宠物" aria-label="拖动宠物">✥</button><button class="ppat" title="摸摸它" aria-label="摸摸宠物">❤</button><button class="pmin" title="收起/展开" aria-label="收起宠物">–</button><button class="site-exit-btn pexit" type="button" title="退出宠物" aria-label="退出宠物">退出</button></div></div>
+<div id="vsIntro" aria-hidden="true"><canvas></canvas><button class="site-exit-btn" id="vsExit" type="button">退出</button><div class="vs-side vs-l"><div class="vs-row"><span class="vs-av" id="vsAvL"></span><span class="vs-pet" id="vsPetL"></span></div><div class="vs-nm" id="vsNmL"></div><div class="vs-sub" id="vsSubL"></div></div><div class="vs-side vs-r"><div class="vs-row"><span class="vs-av" id="vsAvR"></span><span class="vs-pet" id="vsPetR"></span></div><div class="vs-nm" id="vsNmR"></div><div class="vs-sub" id="vsSubR"></div></div><div class="vs-flash"></div><div class="vs-mid">VS</div><div class="vs-skip">点击任意处跳过</div></div>
+<div class="modal" id="dailyModal"><div class="modal-box"><h2>每日签到 · 任务 <button class="btn close site-exit-btn" id="dailyClose">退出</button></h2><div id="dailyBody"></div></div></div>
+<div class="modal" id="shopModal"><div class="modal-box"><h2>积分商城 <button class="btn close site-exit-btn" id="shopClose">退出</button></h2><div id="shopBody"></div></div></div>
+<div class="modal" id="frModal"><div class="modal-box"><h2>好友 <button class="btn close site-exit-btn" id="frClose">退出</button></h2><div id="frBody"></div></div></div>
+<div class="modal" id="schModal"><div class="modal-box small"><div id="schText"></div><div class="btns"><button class="btn primary" id="schJoin">一键加入</button><button class="btn" id="schLater">稍后</button><button class="btn site-exit-btn" id="schExit" type="button">退出</button></div></div></div>
 <div class="modal" id="reqModal">
   <div class="modal-box small"><div id="reqText"></div>
-    <div class="btns"><button class="btn primary" id="reqYes">同意</button><button class="btn" id="reqNo">拒绝</button></div></div>
+    <div class="btns"><button class="btn primary" id="reqYes">同意</button><button class="btn" id="reqNo">拒绝</button><button class="btn site-exit-btn" id="reqExit" type="button">退出</button></div></div>
 </div>
 
 <script>
@@ -1774,7 +1776,8 @@ function GomokuLogic() {
   function resize() {
     var wide = window.innerWidth >= 900, focus = document.body.classList.contains('focus'), s;
     var app = document.querySelector('.app');
-    if (focus) s = Math.min(window.innerWidth - 12, window.innerHeight - 12 - ($('#pbar').offsetHeight + $('#fbar').offsetHeight + 24));
+    var exitH = (document.getElementById('siteExitBar') || {}).offsetHeight || 52;
+    if (focus) s = Math.min(window.innerWidth - 12, window.innerHeight - 12 - exitH - ($('#pbar').offsetHeight + $('#fbar').offsetHeight + 24));
     else if (!wide) {
       var avail = window.innerWidth - 16;
       if (app) {
@@ -1783,7 +1786,7 @@ function GomokuLogic() {
       }
       s = Math.min(avail, 900);
     } else {
-      var cap = Math.min(window.innerHeight - 30, Math.floor(1158 * 0.618));
+      var cap = Math.min(window.innerHeight - 30 - ((document.getElementById('siteExitBar') || {}).offsetHeight || 52), Math.floor(1158 * 0.618));
       var track = window.innerWidth - 24 - Math.round(Math.min(window.innerWidth, 1158) * 0.382) - 26;
       if (app) {
         var gs = getComputedStyle(app);
@@ -1935,7 +1938,10 @@ function GomokuLogic() {
     updateAll(); resize(); if (on) window.scrollTo(0, 0);
   }
   $('#btnFocus').onclick = function () { setFocus(true); };
-  $('#fExit').onclick = function () { setFocus(false); };
+  $('#fExit').onclick = function () {
+    if (document.body.classList.contains('fchat')) { document.body.classList.remove('fchat'); toast('已退出聊天', true); return; }
+    setFocus(false); toast('已退出专注模式', true);
+  };
   $('#fUndo').onclick = function () { $('#btnUndo').click(); };
   $('#fResign').onclick = function () { $('#btnResign').click(); };
   $('#fChat').onclick = function () { document.body.classList.toggle('fchat'); };
@@ -2048,6 +2054,7 @@ function GomokuLogic() {
   $('#chkFb').addEventListener('change', function (e) { setShowFb(e.target.checked); });
   $('#btnNew').onclick = onNewClick; $('#btnUndo').onclick = undo; $('#btnRedo').onclick = redo; $('#btnStats').onclick = openStats;
   $('#bnNew').onclick = onNewClick; $('#bnUndo').onclick = undo; $('#bnClose').onclick = hideBanner;
+  $('#bnExit').onclick = function () { hideBanner(); toast('已退出结算提示', true); };
   // 分享战绩：优先系统分享面板，否则复制文字 + 链接
   function shareText() {
     var n = S.history.length, opp = aiOn() ? 'AI（' + DIFF[curDiff()] + '）' : '好友', t;
@@ -2083,12 +2090,12 @@ function GomokuLogic() {
   // ---- 键盘 ----
   document.addEventListener('keydown', function (e) {
     var tag = (e.target && e.target.tagName) || '';
+    if (e.key === 'Escape') return;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-    if ($('#statsModal').classList.contains('show')) { if (e.key === 'Escape') closeStats(); return; }
-    if (e.key === 'Escape' && document.body.classList.contains('focus')) { e.preventDefault(); setFocus(false); return; }
-    if (S.pend && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); if (e.key === 'Enter') confirmPend(); else cancelPend(); return; }
+    if ($('#statsModal').classList.contains('show')) return;
+    if (S.pend && e.key === 'Enter') { e.preventDefault(); confirmPend(); return; }
     if ($('#reqModal').classList.contains('show')) return;
-    if ($('#lbModal').classList.contains('show')) { if (e.key === 'Escape') closeBoard(); return; }
+    if ($('#lbModal').classList.contains('show')) return;
     if (S.replay) {
       var m = { ArrowLeft: 'prev', ArrowRight: 'next', Home: 'first', End: 'last', Escape: 'exit', ' ': 'play' }[e.key];
       if (m) { e.preventDefault(); replayCmd(m); }
@@ -2192,7 +2199,7 @@ function GomokuLogic() {
   }
   function openStats() { renderStats(); $('#statsModal').classList.add('show'); }
   function closeStats() { $('#statsModal').classList.remove('show'); }
-  $('#statsClose').onclick = closeStats;
+  $('#statsClose').onclick = function () { closeStats(); toast('已退出对局记录', true); };
   $('#statsModal').addEventListener('click', function (e) { if (e.target.id === 'statsModal') closeStats(); });
   $('#btnClear').onclick = function () {
     if (window.confirm('确定清空全部对局记录吗？此操作不可撤销。')) { try { localStorage.removeItem(LS_HIST); } catch (e) { } renderStats(); }
@@ -3482,6 +3489,7 @@ function GomokuLogic() {
   (function bindFloat() {
     var el = $('#petFloat'), grip = el.querySelector('.pgrip'), mn = el.querySelector('.pmin'), drag = null;
     el.querySelector('.ppat').addEventListener('click', function () { patPet(); });
+    el.querySelector('.pexit').addEventListener('click', function (e) { e.stopPropagation(); setPetShow(false); toast('已退出宠物'); });
     el.insertAdjacentHTML('beforeend', '<div class="plv"></div>');
     function down(e) { drag = { x: e.clientX - PETSET.x, y: e.clientY - PETSET.y, moved: false, t: e.currentTarget }; e.currentTarget.setPointerCapture(e.pointerId); el.classList.add('drag'); e.preventDefault(); }
     function move(e) { if (!drag) return; PETSET.x = e.clientX - drag.x; PETSET.y = e.clientY - drag.y; drag.moved = true; clampPet(); }
@@ -3525,8 +3533,13 @@ function GomokuLogic() {
     setTimeout(function () { el.classList.remove('show', 'out'); cancelAnimationFrame(INTRO.raf); }, 280);
   }
   // 点击任意处跳过（不拦截点击：浮层 pointer-events:none）
-  document.addEventListener('pointerdown', function () { if ($('#vsIntro').classList.contains('show')) endIntro(); }, true);
-  document.addEventListener('keydown', function (e) { if ($('#vsIntro').classList.contains('show') && (e.key === 'Escape' || e.key === ' ')) endIntro(); }, true);
+  $('#vsExit').onclick = function (e) { e.stopPropagation(); endIntro(); toast('已退出开场动画'); };
+  document.addEventListener('pointerdown', function (e) {
+    if (!$('#vsIntro').classList.contains('show')) return;
+    if (e.target.closest && e.target.closest('#siteExitBtn, #vsExit')) return;
+    endIntro();
+  }, true);
+  document.addEventListener('keydown', function (e) { if ($('#vsIntro').classList.contains('show') && e.key === ' ') endIntro(); }, true);
   function introGid() { if (isOnline()) return NET.game && NET.status === 'connected' && !NET.game.over && NET.game.moves.length === 0 ? NET.game.id : null; return !S.over && !S.replay && S.history.length === 0 ? S.gameId : null; }
   function introCheck() { var gid = introGid(); if (gid && gid !== INTRO.last) { var boot = INTRO.last === null && !isOnline(); INTRO.last = gid; if (!boot) playIntro(); } }
   // 联机：未登录也自动创建持久游客账号（生成昵称，令牌存 localStorage），以便出现在好友推荐中、之后可绑定用户名密码
@@ -3649,13 +3662,14 @@ function GomokuLogic() {
     }, function () { });
   }
   var ACCT_API = { openGlog: openGlog, petAnim: { PET_ANIM: PET_ANIM, PET_ANIM_DEFAULT: PET_ANIM_DEFAULT, setFiles: function (f) { PET_FILES = f; } }, openPets: openPets, playIntro: playIntro, endIntro: endIntro, setPetShow: setPetShow, petImg: petImg, stageOf: stageOf, PETSET: PETSET, renderFloat: renderFloat, petSay: petSay, petFx: petFx, openAcct: openAcct, openShop: openShop, openFriends: openFriends, friendPoll: friendPoll, mergePlayer: mergePlayer, FR: FR, joinSched: joinSched, aiState: function () { return S.aiT && { gid: S.aiT.gid, diff: S.aiT.diff, reported: !!S.aiT.reported, text: S.aiResText }; } };
-  $('#btnProfile').onclick = openAcct; $('#btnShop').onclick = openShop; $('#btnDaily').onclick = openDaily; $('#dailyClose').onclick = function () { modal('dailyModal', false); }; $('#btnPets').onclick = openPets; $('#petClose').onclick = function () { modal('petModal', false); }; $('#btnGlog').onclick = function () { openGlog(1, ''); }; $('#glogClose').onclick = function () { modal('glogModal', false); };
+  $('#btnProfile').onclick = openAcct; $('#btnShop').onclick = openShop; $('#btnDaily').onclick = openDaily; $('#dailyClose').onclick = function () { modal('dailyModal', false); toast('已退出每日签到'); }; $('#btnPets').onclick = openPets; $('#petClose').onclick = function () { modal('petModal', false); toast('已退出宠物'); }; $('#btnGlog').onclick = function () { openGlog(1, ''); }; $('#glogClose').onclick = function () { modal('glogModal', false); toast('已退出抽卡记录'); };
   $('#chkPet').checked = PETSET.show; $('#chkPet').onchange = function (e) { setPetShow(e.target.checked); };
   if (settings.intro !== false) settings.intro = true; $('#chkIntro').checked = settings.intro; $('#chkIntro').onchange = function (e) { settings.intro = e.target.checked; saveSettings(); }; $('#btnFriends').onclick = openFriends;
-  $('#acctClose').onclick = function () { modal('acctModal', false); };
-  $('#shopClose').onclick = function () { modal('shopModal', false); };
-  $('#frClose').onclick = function () { modal('frModal', false); FR.chat = null; };
+  $('#acctClose').onclick = function () { modal('acctModal', false); toast('已退出账号面板', true); };
+  $('#shopClose').onclick = function () { modal('shopModal', false); toast('已退出商城', true); };
+  $('#frClose').onclick = function () { modal('frModal', false); FR.chat = null; toast('已退出好友', true); };
   $('#schLater').onclick = function () { modal('schModal', false); };
+  $('#schExit').onclick = function () { modal('schModal', false); toast('已退出约战提醒', true); };
   $('#schJoin').onclick = function () { if (FR.sch) joinSched(FR.sch); };
 
   // ---- 联机界面绑定 ----
@@ -3680,11 +3694,12 @@ function GomokuLogic() {
     if (live && NET.match) { resign(true); setTimeout(function () { leaveRoom(false); }, 600); return; }
     leaveRoom(false);
   };
+  $('#btnRoomExit').onclick = function () { $('#btnLeave').click(); };
   $('#btnMatch').onclick = quickMatch;
   $('#chkPeak').onchange = function () { MM.peak = this.checked && peakOk(); };
-  $('#btnMmCancel').onclick = mmCancel;
+  $('#btnMmCancel').onclick = function () { mmCancel(); toast('已退出匹配', true); };
   $('#btnMmAgain').onclick = onNewClick;
-  $('#btnAiQuit').onclick = function () { saveUnfinished(); S.gameId = null; NET.ai = null; newGame(); };
+  $('#btnAiQuit').onclick = function () { saveUnfinished(); S.gameId = null; NET.ai = null; newGame(); toast('已退出人机对局', true); };
   function openLb() { openBoard('rank', ''); }
   $('#btnBoard').onclick = openLb;
 // 侧栏分组：点标题右侧按钮折叠/展开该组下面的卡片（“操作说明”默认收起；原本隐藏的卡片保持隐藏）
@@ -3732,12 +3747,13 @@ function GomokuLogic() {
   });
 })();
   $('#btnBoardTop').onclick = openLb;
-  $('#lbClose').onclick = closeBoard;
+  $('#lbClose').onclick = function () { closeBoard(); toast('已退出排行榜', true); };
   $('#lbModal').addEventListener('click', function (e) { if (e.target.id === 'lbModal') closeBoard(); });
   $('#btnChatSend').onclick = function () { sendChat($('#chatInput').value); $('#chatInput').value = ''; };
   $('#chatInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#btnChatSend').click(); });
   $('#reqYes').onclick = function () { respond(true); };
   $('#reqNo').onclick = function () { respond(false); };
+  $('#reqExit').onclick = function () { respond(false); toast('已退出对方请求', true); };
 
   // ---- 启动 ----
   initWorker();
@@ -3754,6 +3770,31 @@ function GomokuLogic() {
   }
 
   // 测试/调试接口
+  function modalOpen(id) { var el = $('#' + id); return !!(el && el.classList.contains('show')); }
+  function tryExitLayer() {
+    if ($('#vsIntro').classList.contains('show') || $('#vsIntro').classList.contains('out')) { endIntro(); toast('已退出开场动画'); return true; }
+    if (modalOpen('reqModal')) { respond(false); toast('已退出对方请求'); return true; }
+    if (modalOpen('schModal')) { modal('schModal', false); toast('已退出约战提醒'); return true; }
+    if (modalOpen('glogModal')) { modal('glogModal', false); toast('已退出抽卡记录'); return true; }
+    if (modalOpen('statsModal')) { closeStats(); toast('已退出对局记录'); return true; }
+    if (modalOpen('lbModal')) { closeBoard(); toast('已退出排行榜'); return true; }
+    if (modalOpen('acctModal')) { modal('acctModal', false); toast('已退出账号面板'); return true; }
+    if (modalOpen('petModal')) { modal('petModal', false); toast('已退出宠物'); return true; }
+    if (modalOpen('dailyModal')) { modal('dailyModal', false); toast('已退出每日签到'); return true; }
+    if (modalOpen('shopModal')) { modal('shopModal', false); toast('已退出商城'); return true; }
+    if (modalOpen('frModal')) { modal('frModal', false); FR.chat = null; toast('已退出好友'); return true; }
+    if (S.pend) { cancelPend(); toast('已取消落子确认'); return true; }
+    if ($('#banner').classList.contains('show')) { hideBanner(); toast('已退出结算提示'); return true; }
+    if (document.body.classList.contains('fchat')) { document.body.classList.remove('fchat'); toast('已退出聊天'); return true; }
+    if (document.body.classList.contains('focus')) { setFocus(false); toast('已退出专注模式'); return true; }
+    if (S.replay) { replayCmd('exit'); toast('已退出回放'); return true; }
+    if (MM.state === 'searching') { mmCancel(); toast('已退出匹配'); return true; }
+    if (NET.ai) { saveUnfinished(); S.gameId = null; NET.ai = null; newGame(); toast('已退出人机对局'); return true; }
+    if (NET.role) { $('#btnLeave').click(); return true; }
+    return false;
+  }
+  window.GomokuExit = { tryExitLayer: tryExitLayer, toast: toast };
+
   window.__gomoku = {
     G: G, S: S, settings: settings,
     api: {
@@ -3778,5 +3819,14 @@ function GomokuLogic() {
   };
 })();
 </script>
+<script>
+window.SITE_EXIT = {
+  kind: "sub",
+  parentUrl: "/",
+  toast: function (msg) { if (window.GomokuExit) GomokuExit.toast(msg); },
+  beforeExit: function () { return !!(window.GomokuExit && GomokuExit.tryExitLayer()); }
+};
+</script>
+<script src="../assets/exit-ui.js"></script>
 </body>
 </html>
